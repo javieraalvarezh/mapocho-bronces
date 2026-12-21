@@ -125,17 +125,17 @@ footer{font-size:.82rem;color:var(--ink2);padding:8px 0 28px}
 <li><b>Escala logarítmica.</b> Cada marca del eje es 10 veces la anterior, porque los valores varían de milésimas a decenas de mg/L. Una diferencia pequeña en el gráfico puede ser un cambio grande en concentración.</li>
 <li><b>Círculo con relleno vacío.</b> El laboratorio reportó "menor a" un límite de cuantificación: el valor real es igual o menor al mostrado.</li>
 <li><b>Círculo, rombo y cuadrado.</b> El círculo es un informe de una entidad técnica autorizada por la SMA (ETFA). El rombo es de un laboratorio acreditado, sin esa calidad. Ambos vienen de informes PDF emitidos por el laboratorio CEA para Anglo American Sur. El <b>cuadrado</b> es un valor que se tomó de la planilla Excel que el titular entregó a la SMA, sin el informe de laboratorio a la vista.</li>
-<li><b>Superar un límite no equivale por sí solo a un riesgo para la salud.</b> Para decisiones sobre consumo o riego, sigue las indicaciones de la Seremi de Salud, la SMA y tu proveedor de agua.</li>
+<li>Para decisiones sobre consumo o riego, sigue las indicaciones de la Seremi de Salud, la SMA y tu proveedor de agua.</li>
 </ul>
 </section>
 
 <section class="card">
 <h2>Alcance y limitaciones de esta versión</h2>
 <ul class="m">
-<li>Cubre muestras tomadas entre el 9 de enero y el 17 de diciembre de 2026. La vista inicial muestra desde el 23 de noviembre, y el selector de período permite ver todo el año o solo lo anterior. Hasta el 2 de diciembre todos los valores salen de la planilla Excel del titular. Del 3 al 17 de diciembre las muestras con informe PDF de laboratorio se toman del informe (salvo los días 7, 8 y 14, y las segundas muestras del 3 al 5 de diciembre, que solo están en la planilla). El resto sale de la planilla Excel del titular, que no se pudo contrastar con informes PDF. Donde ambas fuentes coinciden, se muestra el informe PDF y no se duplica el valor.</li>
+<li>Cubre muestras tomadas entre el 9 de enero y el 20 de diciembre de 2026. La vista inicial muestra desde el 23 de noviembre, y el selector de período permite ver todo el año o solo lo anterior. Hasta el 2 de diciembre todos los valores salen de la planilla Excel del titular. Del 3 al 20 de diciembre las muestras con informe PDF de laboratorio se toman del informe (salvo los días 7, 8 y 14, y las segundas muestras del 3 al 5 de diciembre, que solo están en la planilla). El resto sale de la planilla Excel del titular, que no se pudo contrastar con informes PDF. Donde ambas fuentes coinciden, se muestra el informe PDF y no se duplica el valor.</li>
 <li>Punto SF-VTO (9-12), 5 de diciembre: hay dos registros con valores idénticos en los 8 parámetros, uno de las 08:19 (informe PDF) y otro de las 09:12 (planilla Excel). No se pudo confirmar si son la misma muestra registrada dos veces o dos muestras distintas, por eso se muestran ambos.</li>
 <li>No incluye muestreos de otras instituciones aguas abajo (por ejemplo del Mapocho en la ciudad).</li>
-<li>Hay 5 puntos con serie en el gráfico. Los otros 10 puntos se midieron solo algunos días y se ven en el mapa.</li>
+<li>Hay 5 puntos con serie en el gráfico. Los otros 12 puntos se midieron solo algunos días y se ven en el mapa; dos de ellos (9-269 y 9-702) no tienen coordenadas en las fuentes y no se dibujan.</li>
 <li>Nombres, siglas y coordenadas de los puntos: Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026. Para SF-VTO la planilla complementaria entrega otra coordenada (a unos 470 m); se usa la del reporte oficial, que coincide con la planilla del 17 de diciembre.</li>
 <li>Las coordenadas están en UTM, huso 19 sur (hemisferio sur), datum WGS 84 (EPSG:32719), según el reporte diario MUT N° 16 de la Res. Ex. SMA N° 3291/2026 (17-12-2026), y se conservan en <a href="data/puntos.csv" target="_blank" rel="noopener">data/puntos.csv</a> junto a la latitud y longitud calculadas.</li>
 <li>Las horas de los informes dicen "UTC-04:00 Santiago" aunque en diciembre Santiago está en UTC-3. Se muestran tal como las imprime el laboratorio.</li>
@@ -226,7 +226,7 @@ function init(){
   b.onclick=function(){if(sel.has(c))sel.delete(c);else sel.add(c);syncChips();renderChart();renderTable()};ch.appendChild(b)});
  var dates=Array.from(new Set(rows.map(function(r){return r.t.slice(0,10)}))).sort().reverse();
  var first=dates[dates.length-1];
- $("srcNote").innerHTML="<b>Origen de los datos.</b> Los círculos y rombos vienen de informes PDF de laboratorio (muestras del 3 al 17 dic). Los <b>cuadrados</b> (desde el "+fmtD(first)+" hasta el 2 dic, las segundas muestras del 3 al 5 dic y los días 7, 8 y 14 dic) <b>se extrajeron de la planilla Excel</b> que Anglo American Sur entregó a la SMA, no de informes de laboratorio en PDF.";
+ $("srcNote").innerHTML="<b>Origen de los datos.</b> Los círculos y rombos vienen de informes PDF de laboratorio (muestras del 3 al 20 dic). Los <b>cuadrados</b> (desde el "+fmtD(first)+" hasta el 2 dic, las segundas muestras del 3 al 5 dic y los días 7, 8 y 14 dic) <b>se extrajeron de la planilla Excel</b> que Anglo American Sur entregó a la SMA, no de informes de laboratorio en PDF.";
  var md=$("mapDate");dates.forEach(function(d){var n=new Set(rows.filter(function(r){return r.t.slice(0,10)===d}).map(function(r){return r.p})).size;var o=document.createElement("option");o.value=d;o.textContent=fmtD(d)+" ("+n+" puntos)";md.appendChild(o)});
  md.onchange=renderMap;
  var sc=$("sc");[["log","Logarítmica"],["lin","Lineal"]].forEach(function(x){var b=document.createElement("button");b.textContent=x[1];b.dataset.s=x[0];b.setAttribute("aria-pressed",String(x[0]===SC));b.onclick=function(){SC=x[0];document.querySelectorAll("#sc button").forEach(function(q){q.setAttribute("aria-pressed",String(q.dataset.s===SC))});update()};sc.appendChild(b)});
@@ -265,10 +265,10 @@ function tile(k,v,d){return '<div class="tile"><div class="k">'+k+'</div><div cl
 function renderChart(){
  var E=evs.filter(function(e){return inPer(e.fecha)});
  var P=cur,th={ink:css("--ink"),ink2:css("--ink2"),grid:css("--grid"),base:css("--base"),surf:css("--surface")};
- var tr=[],all=[],ptSize=PER==="crisis"?8:6;
+ var tr=[],all=[],ptSize=PER==="crisis"?8:6,best=null;
  TS.forEach(function(c,i){if(!sel.has(c))return;
   var rs=rowsFor(P).filter(function(r){return r.p===c}).sort(function(a,b){return a.t<b.t?-1:1});if(!rs.length)return;
-  var col=css("--s"+(i+1));rs.forEach(function(r){all.push(r.v)});
+  var col=css("--s"+(i+1));rs.forEach(function(r){all.push(r.v);if(!r.cen&&(best===null||(P.ph?r.v<best.v:r.v>best.v)))best=r});
   tr.push({type:"scatter",mode:"lines+markers",name:SHORT[c],x:rs.map(function(r){return r.t.replace(" ","T")}),y:rs.map(function(r){return r.v}),
    line:{color:col,width:2},marker:{size:ptSize,symbol:rs.map(function(r){return r.src==="planilla"?"square":r.tipo==="ETFA"?"circle":"diamond"}),color:rs.map(function(r){return r.cen?th.surf:col}),line:{color:col,width:2}},
    hoverinfo:"text",text:rs.map(function(r){return tip(P,r,c)}),hoverlabel:{bgcolor:th.surf,bordercolor:col,font:{color:th.ink,size:12}}});
@@ -296,12 +296,16 @@ function renderChart(){
   line(P.riego,"Riego (NCh 1333): "+fmtN(P.riego)+(same?" · potable (NCh 409): igual":close?" · potable (NCh 409): "+fmtN(P.pot):""),"solid",th.ink,1.5);
   if(P.pot!=null&&!same)line(P.pot,close?"":"Referencia potable (NCh 409): "+fmtN(P.pot),"dot",th.ink2,1.5);
   var lo=Math.min.apply(null,all.concat(ey)),hi=Math.max.apply(null,all.concat(ey));
-  if(SC==="lin"){lay.yaxis.range=[0,hi*1.08];lay.yaxis.rangemode="tozero"}else{
+  if(SC==="lin"){lay.yaxis.range=[0,hi*1.12];lay.yaxis.rangemode="tozero"}else{
   lay.yaxis.type="log";lay.yaxis.range=[Math.log10(lo/1.8),Math.log10(hi*2.2)];
   var tv=[0.0001,0.001,0.01,0.1,1,10,100,1000].filter(function(v){return v>=lo/1.8&&v<=hi*2.2});
   lay.yaxis.tickmode="array";lay.yaxis.tickvals=tv;lay.yaxis.ticktext=tv.map(function(v){return fmtT(v)});lay.yaxis.minor={showgrid:false}}
  }
- if(E.length){lay.shapes=[];lay.annotations=[];var prev=null,lvl=0;
+ if(best){var bl=(P.ph?"pH más bajo: ":"Máximo: ")+fmtN(best.v)+(P.ph?"":" mg/L")+" · "+(SHORT[best.p]||best.p)+", "+fmtD(best.t);
+  tr.push({type:"scatter",mode:"lines+text",x:X,y:[best.v,best.v],line:{color:css("--bad"),width:1.5,dash:"dash"},hoverinfo:"skip",showlegend:false,cliponaxis:false});
+  var xm=new Date((new Date(X[0]).getTime()+new Date(X[1]).getTime())/2).toISOString().slice(0,16).replace("T"," ");
+  lay.annotations=(lay.annotations||[]).concat([{x:xm,y:(P.ph||SC==="lin"?best.v:Math.log10(best.v)),xref:"x",yref:"y",xanchor:"center",yanchor:P.ph?"top":"bottom",yshift:P.ph?-3:3,showarrow:false,text:bl,font:{size:11,color:css("--bad")},bgcolor:th.surf,borderpad:2}])}
+ if(E.length){lay.shapes=[];lay.annotations=lay.annotations||[];var prev=null,lvl=0;
   E.forEach(function(e,i){var x=e.x,t=new Date(x+":00").getTime();lvl=(prev!==null&&t-prev<1.6*86400000)?(lvl+1)%2:0;prev=t;
    lay.shapes.push({type:"line",xref:"x",yref:"paper",x0:x,x1:x,y0:0,y1:1,line:{color:th.ink2,width:1.2,dash:"dash"},layer:"below"});
    if(span>75)return;
@@ -315,7 +319,7 @@ function renderChart(){
    text:"Sin mediciones de este parámetro<br>entre el "+fmtD(iso(d0))+" y el "+fmtD(ft)+"<br>en las fuentes disponibles"})}
  if(!all.length){lay.annotations=(lay.annotations||[]).concat([{text:"Selecciona al menos un punto",xref:"paper",yref:"paper",x:.5,y:.5,showarrow:false,font:{size:14,color:th.ink2}}])}
  Plotly.react("chart",tr,lay,{displayModeBar:false,responsive:true}).then(function(g){if(g.__evb)return;g.__evb=1;g.on("plotly_clickannotation",function(ev){var i=ev.index,e=E[i];if(!e)return;var f=evSrcs(e).filter(function(x){return x.u})[0];if(f)window.open(f.u,"_blank","noopener")})});
- $("chartKey").innerHTML='<span>● Círculo: informe ETFA (PDF)</span><span>◆ Rombo: laboratorio acreditado (PDF)</span><span>■ Cuadrado: planilla Excel</span><span>Relleno vacío: menor al límite de cuantificación</span><span>Línea continua: riego · punteada: referencia potable</span><span>Línea vertical punteada con número: evento clave</span>';
+ $("chartKey").innerHTML='<span>● Círculo: informe ETFA (PDF)</span><span>◆ Rombo: laboratorio acreditado (PDF)</span><span>■ Cuadrado: planilla Excel</span><span>Relleno vacío: menor al límite de cuantificación</span><span>Línea continua: riego · punteada: referencia potable</span><span>Línea vertical punteada con número: evento clave</span><span style="color:var(--bad)">Línea roja discontinua: valor máximo (en pH, el más bajo) de los puntos y el período elegidos</span>';
 }
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function evSrcs(e){var o=[];for(var k=1;k<=4;k++)if(e["fuente_"+k])o.push({n:e["fuente_"+k],u:e["url_"+k]});return o}
