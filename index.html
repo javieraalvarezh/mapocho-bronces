@@ -119,6 +119,7 @@ footer{font-size:.82rem;color:var(--ink2);padding:8px 0 28px}
 <li>No incluye muestreos de otras instituciones aguas abajo (por ejemplo del Mapocho en la ciudad).</li>
 <li>Hay 5 puntos con serie en el gráfico. Los otros 10 puntos se midieron solo algunos días y se ven en el mapa.</li>
 <li>Los puntos 9-268 (Planta San Enrique) y 9-13 (Quebrada Valenzuela) no tienen coordenadas en la fuente y no se dibujan en el mapa. Para el punto SF-VTO la fuente entrega dos coordenadas distintas (a unos 450 m entre sí); se usa la del archivo complementario.</li>
+<li>Las coordenadas originales de la planilla están en UTM, huso 19 sur (hemisferio sur), y se conservan en <a href="data/puntos.csv" target="_blank" rel="noopener">data/puntos.csv</a> junto a la latitud y longitud calculadas. La planilla no indica el datum: se asumió WGS84 (EPSG:32719), equivalente en la práctica a SIRGAS-Chile. Si fuera otro (por ejemplo PSAD56), los puntos podrían desplazarse varios cientos de metros.</li>
 <li>Las horas de los informes dicen "UTC-04:00 Santiago" aunque en diciembre Santiago está en UTC-3. Se muestran tal como las imprime el laboratorio.</li>
 <li>El valor de la norma para cada parámetro se tomó de la NCh 1333 (riego, pH 5,5 a 9,0) y la NCh 409/1 (potable, pH 6,5 a 8,5). Antes de usarlos para una decisión, compruébalos con el texto oficial vigente.</li>
 </ul>
@@ -179,7 +180,7 @@ function rowsFor(P){return rows.filter(function(r){return r.key===P.id})}
 Promise.all([fetch("data/mediciones.csv").then(function(r){return r.text()}),fetch("data/puntos.csv").then(function(r){return r.text()}),fetch("data/eventos.csv").then(function(r){return r.ok?r.text():""}).catch(function(){return ""})])
 .then(function(a){
  rows=parseCSV(a[0]).map(function(d){return{p:d.codigo_punto,t:d.fecha_hora_muestreo,key:d.parametro+"|"+d.fraccion,v:parseFloat(d.valor),cen:d.bajo_limite==="si",lq:d.lq,src:d.fuente,tipo:d.tipo_servicio,inf:d.referencia,unit:d.unidad}});
- parseCSV(a[1]).forEach(function(d){pts[d.codigo]={n:d.nombre,s:d.sigla,lat:parseFloat(d.lat),lon:parseFloat(d.lon)}});
+ parseCSV(a[1]).forEach(function(d){pts[d.codigo]={n:d.nombre,s:d.sigla,lat:parseFloat(d.lat),lon:parseFloat(d.lon),e:d.utm_este,no:d.utm_norte,h:d.huso}});
  try{evs=a[2]?parseCSV(a[2]).filter(function(e){return e.destacado_en_grafico==="si"}).map(function(e){e.x=e.fecha+"T"+(e.hora||"12:00");return e}).sort(function(p,q){return p.x<q.x?-1:1}):[]}catch(x){evs=[]}
  init();
 }).catch(function(e){$("tiles").innerHTML='<p class="err">No se pudieron cargar los datos: '+e+'</p>'});
@@ -307,7 +308,7 @@ function renderMap(){
   if(!isFinite(p.lat)){nocoord.push(p.n+": "+(r.cen?"< ":"")+fmtN(r.v)+(P.ph?"":" mg/L"));return}
   var k=P.ph?(phOut(P,r.v)?2:0):(r.cen?0:cls(r.v/P.riego)),C=CLASES[k];
   var m=L.circleMarker([p.lat,p.lon],{radius:C.r,color:"rgba(25,25,25,.7)",weight:r.n>1?3:2,dashArray:r.n>1?"3 3":null,fillColor:C.col,fillOpacity:.95}).addTo(layer);
-  m.bindTooltip("<b>"+p.n+"</b><br>"+tip(P,r,r.p).split("<br>").slice(1).join("<br>")+(r.n>1?"<br><i>Se muestra el valor "+(P.ph?"más bajo":"más alto")+" de "+r.n+" muestras del día (rango "+fmtN(r.lo)+" a "+fmtN(r.hi)+")</i>":""));
+  m.bindTooltip("<b>"+p.n+"</b><br>"+tip(P,r,r.p).split("<br>").slice(1).join("<br>")+(p.e?"<br><span style=\"opacity:.8\">UTM "+p.h+"S · E "+p.e+" · N "+p.no+"</span>":"")+(r.n>1?"<br><i>Se muestra el valor "+(P.ph?"más bajo":"más alto")+" de "+r.n+" muestras del día (rango "+fmtN(r.lo)+" a "+fmtN(r.hi)+")</i>":""));
   if(TS.indexOf(r.p)>=0)m.on("click",function(){sel=new Set([r.p]);syncChips();renderChart();renderTable()});
  });
  var items=P.ph?[0,2]:[0,1,2,3,4];

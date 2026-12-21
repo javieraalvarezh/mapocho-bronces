@@ -9,7 +9,8 @@ Panel interactivo con las concentraciones de manganeso, cobre, hierro, arsénico
 ```
 index.html                    el panel (Plotly + Leaflet, sin servidor)
 data/mediciones.csv           mediciones que lee el panel
-data/puntos.csv               puntos de muestreo con coordenadas
+data/puntos.csv               puntos de muestreo: UTM de origen (este, norte, huso, datum asumido) y lat/lon calculadas
+data/eventos.csv              eventos clave de la crisis (fecha, evento, fuentes), dibujados sobre el gráfico
 scripts/extraer_informes.py   PDF de laboratorio -> CSV
 scripts/planilla_sma_a_csv.py planilla Excel del titular -> CSV (+ coordenadas UTM -> lat/lon)
 scripts/construir_datos_panel.py  une ambas fuentes y genera data/mediciones.csv
@@ -55,3 +56,10 @@ Revisa `salida/mediciones_pdf_revision.csv`: debe quedar vacío. Si no, hay info
 - Los límites de cada parámetro se tomaron de las normas citadas; compruébalos con el texto oficial vigente antes de usarlos para una decisión.
 - No incluye muestreos de otras instituciones aguas abajo.
 
+## Coordenadas
+
+La planilla de la SMA entrega las coordenadas en UTM (este, norte) y huso 19, hemisferio sur. `data/puntos.csv` las conserva tal como vienen y agrega la latitud y longitud que usa el mapa, calculadas con EPSG:32719 (WGS84 / UTM 19S). La planilla no declara el datum, así que WGS84 es un supuesto (equivale en la práctica a SIRGAS-Chile; con PSAD56 habría diferencias de varios cientos de metros). Los puntos 9-268 y 9-13 no traen coordenadas.
+
+## Licencias
+
+El código se publica bajo licencia MIT (`LICENSE`). Los datos y textos, bajo CC BY 4.0 (`LICENSE-datos.md`).
