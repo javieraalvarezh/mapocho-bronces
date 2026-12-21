@@ -1,16 +1,16 @@
-codigo,sigla,nombre,utm_este,utm_norte,huso,hemisferio,datum_asumido,epsg,lat,lon,fuente_coordenadas,nota
-9-12,SF-VTO,"Estero San Francisco, Trampa de Piedras",375241.174,6327226.252,19,S,WGS84,32719,-33.186621,-70.338297,Planilla SMA complementaria (hoja PuntosMonitoreo),"La planilla del 17 dic (3.3 Calidad Agua Superficial SF_1217.xlsx) informa otra coordenada: Este 375389.0, Norte 6327676.0, huso 19 (lat -33.182583, lon -70.33665), unos 450 m al norte. Se usa la de la planilla complementaria."
-9-87,SF-PMS,"Estero San Francisco, Paso Marchant",374713.0,6320280.0,19,S,WGS84,32719,-33.249199,-70.344919,Planilla SMA complementaria (hoja PuntosMonitoreo),
-9-22,SF-AYL,"Estero San Francisco, antes del Yerba Loca",373058.0,6310089.0,19,S,WGS84,32719,-33.340902,-70.36411,Planilla SMA complementaria (hoja PuntosMonitoreo),
-9-23,YL-ASF,Estero Yerba Loca (afluente),373067.0,6309680.0,19,S,WGS84,32719,-33.344591,-70.364071,Planilla SMA complementaria (hoja PuntosMonitoreo),La planilla solo trae la sigla YL-ASF. La idea de que no recibe descargas de la mina viene de un documento de situación del 19 dic 2026 (secundario) y no está confirmada en las fuentes de datos.
-9-28,RM-LA,"Río Mapocho, Los Almendros",369942.0,6306389.0,19,S,WGS84,32719,-33.373893,-70.39812,Planilla SMA complementaria (hoja PuntosMonitoreo),
-9-9,,"Estero San Francisco, Vertedero 2950",375379.0,6328125.0,19,S,WGS84,32719,-33.178533,-70.336695,Planilla SMA complementaria (hoja PuntosMonitoreo),
-9-16,,"Estero San Francisco, Ventana 1 (entrada túnel)",375005.34,6325956.935,19,S,WGS84,32719,-33.19804,-70.341,Planilla SMA complementaria (hoja PuntosMonitoreo),
-9-18,,"Estero San Francisco, Ventana 4 (salida túnel)",374556.0,6322714.0,19,S,WGS84,32719,-33.227232,-70.346268,Planilla SMA complementaria (hoja PuntosMonitoreo),
-9-17,,Quebrada Los Piches,375449.0,6324390.0,19,S,WGS84,32719,-33.212222,-70.336456,Planilla SMA complementaria (hoja PuntosMonitoreo),
-9-10,,Estero El Plomo,375683.0,6329710.0,19,S,WGS84,32719,-33.164275,-70.333219,Planilla SMA complementaria (hoja PuntosMonitoreo),
-9-11,,Estero Dolores,375685.0,6329694.0,19,S,WGS84,32719,-33.164419,-70.3332,Planilla SMA complementaria (hoja PuntosMonitoreo),
-9-30,,Vega Dolores Km 42,377274.0,6331199.0,19,S,WGS84,32719,-33.151029,-70.31596,Planilla SMA complementaria (hoja PuntosMonitoreo),
-9-31,SF-FPN,"Estero San Francisco, SF-FPN",375300.0,6328471.0,19,S,WGS84,32719,-33.175404,-70.337495,Planilla SMA complementaria (hoja PuntosMonitoreo),
-9-268,,Planta San Enrique (aguas arriba),,,,,,,,,Sin coordenadas en las fuentes,No se dibuja en el mapa.
-9-13,,Quebrada Valenzuela,,,,,,,,,Sin coordenadas en las fuentes,No se dibuja en el mapa.
+codigo,sigla,nombre,utm_este,utm_norte,huso,hemisferio,datum,epsg,lat,lon,fuente_coordenadas,nota
+9-12,SF-VTO,Estero San Francisco en Trampa de Piedra Túnel Ortiga,375389,6327676,19,S,WGS84,32719,-33.182583,-70.336650,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026","La planilla SMA complementaria informa otra coordenada (Este 375241,2; Norte 6327226,3), a unos 470 m. Se usa la del reporte oficial, que coincide con la planilla del 17 dic."
+9-87,SF-PMS,Estero San Francisco en Paso Marchant,374713,6320280,19,S,WGS84,32719,-33.249199,-70.344919,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",
+9-22,SF-AYL,Estero San Francisco antes del Yerba Loca,373058,6310089,19,S,WGS84,32719,-33.340902,-70.364110,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",
+9-23,YL-ASF,Estero Yerba Loca antes de la junta con el San Francisco,373067,6309680,19,S,WGS84,32719,-33.344591,-70.364071,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",
+9-28,RM-LA,Río Mapocho en Los Almendros,369942,6306389,19,S,WGS84,32719,-33.373893,-70.398120,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",
+9-9,SF-V2950,Estero San Francisco En Vertedero 2950,375379,6328125,19,S,WGS84,32719,-33.178533,-70.336695,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",
+9-16,SF-VT1,Estero San Francisco en Ventana 1 (Entrada Túnel),375005,6325957,19,S,WGS84,32719,-33.198040,-70.341004,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",
+9-18,SF-VT4,Estero San Francisco en Ventana 4 (Salida Túnel),374556,6322714,19,S,WGS84,32719,-33.227232,-70.346268,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",
+9-17,Q-Los Piches,Quebrada Los Piches antes Estero San Francisco,375449,6324390,19,S,WGS84,32719,-33.212222,-70.336456,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",
+9-10,EP-AED,Estero El Plomo antes Estero Dolores,375683,6329710,19,S,WGS84,32719,-33.164275,-70.333219,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",
+9-11,ED-AEP,Estero Dolores antes Estero Plomo,375685,6329694,19,S,WGS84,32719,-33.164419,-70.333200,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",
+9-30,ED-Km42,Vega Dolores Km 42,377274,6331199,19,S,WGS84,32719,-33.151029,-70.315960,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",
+9-31,SF-FPN,San Francisco Frente Planta Neutralización,375300,6328471,19,S,WGS84,32719,-33.175404,-70.337495,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",
+9-268,RM-PSE,Aguas arriba planta San Enrique,362912,6307541,19,S,WGS84,32719,-33.362631,-70.473496,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",Las planillas no traen coordenadas de este punto; se usan las del reporte oficial.
+9-13,QV-ASF,Quebrada Valenzuela antes Estero San Francisco,375338,6326575,19,S,WGS84,32719,-33.192505,-70.337348,"Tabla 2 de la RCA N° 3159/2007 (considerando 8.3.1) y reporte diario MUT, Res. Ex. SMA N° 3291/2026",Las planillas no traen coordenadas de este punto; se usan las del reporte oficial.
