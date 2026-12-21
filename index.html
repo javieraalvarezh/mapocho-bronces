@@ -166,7 +166,9 @@ function parseCSV(t){var o=[],r=[],f="",q=false;for(var i=0;i<t.length;i++){var 
  if(f!==""||r.length){r.push(f);o.push(r)}
  var h=o.shift();h[0]=h[0].replace(/^\uFEFF/,"");
  return o.filter(function(x){return x.length>1}).map(function(x){var d={};h.forEach(function(k,i){d[k]=x[i]});return d})}
-function fmtN(v){var a=Math.abs(v),d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?2:a>=0.01?3:4;
+function fmtN(v){var a=Math.abs(v),mx=a>=0.01||a===0?2:a>=0.001?3:4;
+ return v.toLocaleString("es-CL",{minimumFractionDigits:2,maximumFractionDigits:mx})}
+function fmtT(v){var a=Math.abs(v),d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?2:a>=0.01?3:4;
  return v.toLocaleString("es-CL",{maximumFractionDigits:d})}
 function fmtX(x){return x>=10?Math.round(x).toLocaleString("es-CL"):x.toLocaleString("es-CL",{maximumFractionDigits:1})}
 function fmtD(s){var p=s.slice(0,10).split("-");return +p[2]+" "+MESES[p[1]-1]}
@@ -261,7 +263,7 @@ function renderChart(){
   var lo=Math.min.apply(null,all.concat(ey)),hi=Math.max.apply(null,all.concat(ey));
   lay.yaxis.type="log";lay.yaxis.range=[Math.log10(lo/1.8),Math.log10(hi*2.2)];
   var tv=[0.0001,0.001,0.01,0.1,1,10,100,1000].filter(function(v){return v>=lo/1.8&&v<=hi*2.2});
-  lay.yaxis.tickmode="array";lay.yaxis.tickvals=tv;lay.yaxis.ticktext=tv.map(function(v){return fmtN(v)});lay.yaxis.minor={showgrid:false};
+  lay.yaxis.tickmode="array";lay.yaxis.tickvals=tv;lay.yaxis.ticktext=tv.map(function(v){return fmtT(v)});lay.yaxis.minor={showgrid:false};
  }
  if(evs.length){lay.shapes=[];lay.annotations=[];var prev=null,lvl=0;
   evs.forEach(function(e,i){var x=e.x,t=new Date(x+":00").getTime();lvl=(prev!==null&&t-prev<1.6*86400000)?(lvl+1)%2:0;prev=t;
