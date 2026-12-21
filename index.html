@@ -84,11 +84,11 @@ footer{font-size:.82rem;color:var(--ink2);padding:8px 0 28px}
 <div class="chips" id="chips" role="group" aria-label="Puntos de muestreo"></div>
 <div id="chart" role="img" aria-label="Gráfico de concentración por fecha"></div>
 <div class="key" id="chartKey"></div>
+<div class="tw" id="tableWrap" hidden></div>
 <h3 style="margin:18px 0 6px;font-size:1rem">Eventos clave de la crisis</h3>
 <p class="note">Los círculos numerados sobre el gráfico marcan cada evento. Pasa el cursor para ver el detalle o haz clic para abrir la fuente principal.</p>
 <ol class="evlist" id="evList"></ol>
 <p class="note" id="paramNote"></p>
-<div class="tw" id="tableWrap" hidden></div>
 </section>
 
 <section class="card" id="sec-map">
@@ -200,7 +200,7 @@ function init(){
  $("srcNote").innerHTML="<b>Origen de los datos.</b> Los círculos y rombos vienen de informes PDF de laboratorio (muestras del 6 al 17 dic). Los <b>cuadrados</b> (desde el "+fmtD(first)+" hasta el 5 dic, y los días 7, 8 y 14 dic) <b>se extrajeron de la planilla Excel</b> que Anglo American Sur entregó a la SMA, no de informes de laboratorio en PDF.";
  var md=$("mapDate");dates.forEach(function(d){var n=new Set(rows.filter(function(r){return r.t.slice(0,10)===d}).map(function(r){return r.p})).size;var o=document.createElement("option");o.value=d;o.textContent=fmtD(d)+" ("+n+" puntos)";md.appendChild(o)});
  md.onchange=renderMap;
- $("toggleTable").onclick=function(){var w=$("tableWrap"),b=$("toggleTable");w.hidden=!w.hidden;b.setAttribute("aria-expanded",String(!w.hidden));b.textContent=w.hidden?"Ver como tabla":"Ocultar tabla";renderTable()};
+ $("toggleTable").onclick=function(){var w=$("tableWrap"),b=$("toggleTable");w.hidden=!w.hidden;b.setAttribute("aria-expanded",String(!w.hidden));b.textContent=w.hidden?"Ver como tabla":"Ocultar tabla";renderTable();if(!w.hidden)setTimeout(function(){w.scrollIntoView({behavior:"smooth",block:"start"})},50)};
  renderEvents();initMap();update();
  window.addEventListener("resize",function(){Plotly.Plots.resize($("chart"))});
  if(window.matchMedia)matchMedia("(prefers-color-scheme:dark)").addEventListener("change",function(){renderChart();renderMap()});
