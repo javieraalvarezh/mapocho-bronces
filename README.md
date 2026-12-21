@@ -1,6 +1,6 @@
 # Derrames de Los Bronces en el río Mapocho: panel de calidad del agua
 
-Panel interactivo con las concentraciones de manganeso, cobre, hierro, arsénico, cadmio, molibdeno y pH medidas en el Estero San Francisco y el río Mapocho entre el 23 de noviembre y el 17 de diciembre de 2026, comparadas con la NCh 1333 (riego) y la NCh 409 (agua potable).
+Panel interactivo con las concentraciones de manganeso, cobre, hierro, arsénico, cadmio, molibdeno y pH medidas en el Estero San Francisco y el río Mapocho entre el 9 de enero y el 17 de diciembre de 2026, comparadas con la NCh 1333 (riego) y la NCh 409 (agua potable).
 
 **Proyecto personal e independiente. No es un sitio oficial.**
 
@@ -19,7 +19,7 @@ scripts/construir_datos_panel.py  une ambas fuentes y genera data/mediciones.csv
 ## Origen de los datos
 
 - **Informes PDF de laboratorio** (laboratorio CEA, para Anglo American Sur), adjuntos a la ficha de la medida provisional MP-016-2026 en SNIFA: https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536 . Cubren muestras del 6 al 17 de diciembre, salvo los días 7, 8 y 14.
-- **Planilla Excel** `FormatoSMA_Agua superficial2026_complementaria.xlsx`, que el titular entregó a la SMA (adjunta al informe del 17 de diciembre en la misma ficha). Se usa para el 23 de noviembre al 5 de diciembre y para los días 7, 8 y 14. En el panel esos valores se marcan con un cuadrado, porque no se pudo contrastar con el informe PDF.
+- **Planilla Excel** `FormatoSMA_Agua superficial2026_complementaria.xlsx`, que el titular entregó a la SMA (adjunta al informe del 17 de diciembre en la misma ficha). Se usa para todo lo anterior al 6 de diciembre (desde el 9 de enero) y para los días 7, 8 y 14. En el panel esos valores se marcan con un cuadrado, porque no se pudo contrastar con el informe PDF.
 - Cuando ambas fuentes coinciden (mismo punto, parámetro, día y valor), se usa el PDF y no se duplica la fila. La columna `fuente` de `mediciones.csv` indica `pdf` o `planilla`.
 
 Los PDF no se incluyen en este repositorio: las declaraciones juradas de los informes ETFA contienen datos personales. Cada informe se identifica por su número en la columna `referencia`, para buscarlo en SNIFA.
@@ -38,7 +38,7 @@ python scripts/extraer_informes.py informes/ --salida salida/mediciones_pdf.csv
 python scripts/planilla_sma_a_csv.py planilla.xlsx --salida salida/planilla
 
 # 3. Unir y generar el archivo del panel
-python scripts/construir_datos_panel.py salida/mediciones_pdf.csv salida/planilla_mediciones.csv data/mediciones.csv --desde 2026-11-23
+python scripts/construir_datos_panel.py salida/mediciones_pdf.csv salida/planilla_mediciones.csv data/mediciones.csv --desde 2026-01-01
 ```
 
 Revisa `salida/mediciones_pdf_revision.csv`: debe quedar vacío. Si no, hay informes con datos ilegibles o duplicados con valores distintos. El script se detiene si una carpeta de entrada no existe o no tiene informes.
@@ -63,3 +63,7 @@ La planilla de la SMA entrega las coordenadas en UTM (este, norte) y huso 19, he
 ## Licencias
 
 El código se publica bajo licencia MIT (`LICENSE`). Los datos y textos, bajo CC BY 4.0 (`LICENSE-datos.md`).
+
+## Período que muestra el gráfico
+
+La vista inicial parte el 23 de noviembre (crisis). El selector "Período" permite ver todo 2026 o solo el tramo anterior al 23 de noviembre. Antes del 25 de noviembre todos los valores vienen de la planilla Excel del titular. Muchos de ellos ya superan los límites de riego (por ejemplo, el manganeso total en los 5 puntos con serie), y el panel lo informa tal como viene en la planilla, sin interpretar la causa.

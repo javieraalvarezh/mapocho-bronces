@@ -32,6 +32,10 @@ section.card{background:var(--surface);border:1px solid var(--ring);border-radiu
 .ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 10px}
 label.f{font-size:.85rem;color:var(--ink2);display:flex;gap:8px;align-items:center}
 select,button.btn{font:inherit;font-size:.95rem;color:var(--ink);background:var(--surface);border:1px solid var(--base);border-radius:8px;padding:6px 10px;min-height:38px}
+.seg{display:inline-flex;border:1px solid var(--base);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:.9rem;color:var(--ink);background:var(--surface);border:0;border-right:1px solid var(--base);padding:6px 12px;min-height:38px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
 .chip{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:.85rem;color:var(--ink);background:var(--surface);border:1px solid var(--base);border-radius:999px;padding:5px 12px;min-height:36px;cursor:pointer}
 .chip[aria-pressed=false]{opacity:.5}
@@ -78,9 +82,11 @@ footer{font-size:.82rem;color:var(--ink2);padding:8px 0 28px}
 <p class="note">Elige un parámetro y los puntos que quieres comparar. Las líneas muestran lo que exige cada norma.</p>
 <div class="ctrl">
 <label class="f">Parámetro <select id="param"></select></label>
+<div class="f" style="display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--ink2)">Período <div class="seg" id="per" role="group" aria-label="Período"></div></div>
 <button class="btn" id="toggleTable" aria-expanded="false">Ver como tabla</button>
 </div>
 <div class="banner" id="srcNote" style="margin:4px 0 10px"></div>
+<p class="note" id="perNote" style="margin:0 0 8px"></p>
 <div class="chips" id="chips" role="group" aria-label="Puntos de muestreo"></div>
 <div id="chart" role="img" aria-label="Gráfico de concentración por fecha"></div>
 <div class="key" id="chartKey"></div>
@@ -115,7 +121,7 @@ footer{font-size:.82rem;color:var(--ink2);padding:8px 0 28px}
 <section class="card">
 <h2>Alcance y limitaciones de esta versión</h2>
 <ul class="m">
-<li>Cubre muestras tomadas entre el 23 de noviembre y el 17 de diciembre de 2026. Del 6 al 17 de diciembre los valores salen de informes PDF de laboratorio (salvo los días 7, 8 y 14). El resto sale de la planilla Excel del titular, que no se pudo contrastar con informes PDF. Donde ambas fuentes coinciden, se muestra el informe PDF y no se duplica el valor.</li>
+<li>Cubre muestras tomadas entre el 9 de enero y el 17 de diciembre de 2026. La vista inicial muestra desde el 23 de noviembre, y el selector de período permite ver todo el año o solo lo anterior. Antes del 25 de noviembre todos los valores salen de la planilla Excel del titular. Del 6 al 17 de diciembre los valores salen de informes PDF de laboratorio (salvo los días 7, 8 y 14). El resto sale de la planilla Excel del titular, que no se pudo contrastar con informes PDF. Donde ambas fuentes coinciden, se muestra el informe PDF y no se duplica el valor.</li>
 <li>No incluye muestreos de otras instituciones aguas abajo (por ejemplo del Mapocho en la ciudad).</li>
 <li>Hay 5 puntos con serie en el gráfico. Los otros 10 puntos se midieron solo algunos días y se ven en el mapa.</li>
 <li>Los puntos 9-268 (Planta San Enrique) y 9-13 (Quebrada Valenzuela) no tienen coordenadas en la fuente y no se dibujan en el mapa. Para el punto SF-VTO la fuente entrega dos coordenadas distintas (a unos 450 m entre sí); se usa la del archivo complementario.</li>
@@ -156,7 +162,7 @@ var CLASES=[
  {max:100,lab:"25 a 100 veces",col:"#1b64be",r:13},
  {max:Infinity,lab:"Más de 100 veces",col:"#0e3d7e",r:15}];
 
-var evs=[],rows=[],pts={},sel=new Set(TS),cur=PARAMS[0],map,layer,markers={};
+var PER="crisis",CRISIS="2026-11-23",PERS=[["crisis","Crisis (desde 23 nov)"],["todo","Todo 2026"],["antes","Antes de la crisis"]],evs=[],rows=[],pts={},sel=new Set(TS),cur=PARAMS[0],map,layer,markers={};
 function $(i){return document.getElementById(i)}
 function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 function parseCSV(t){var o=[],r=[],f="",q=false;for(var i=0;i<t.length;i++){var c=t[i];
@@ -176,7 +182,14 @@ function fmtDT(s){return fmtD(s)+" "+s.slice(11,16)}
 function cls(v){for(var i=0;i<CLASES.length;i++)if(v<=CLASES[i].max)return i}
 function ratio(P,r){return P.ph?null:r.v/P.riego}
 function phOut(P,v){return v<P.riego[0]||v>P.riego[1]}
-function rowsFor(P){return rows.filter(function(r){return r.key===P.id})}
+function inPer(t){return PER==="todo"||(PER==="crisis"?t>=CRISIS:t<CRISIS)}
+function rowsAll(P){return rows.filter(function(r){return r.key===P.id})}
+function rowsFor(P){return rows.filter(function(r){return r.key===P.id&&inPer(r.t)})}
+function median(a){var s=a.slice().sort(function(x,y){return x-y}),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
+function perNote(){var P=cur,el=$("perNote");if(PER==="crisis"){el.textContent="";return}
+ var R=rowsAll(P).filter(function(r){return TS.indexOf(r.p)>=0&&r.t<CRISIS});if(!R.length){el.textContent="";return}
+ var n=R.length,o=P.ph?R.filter(function(r){return phOut(P,r.v)}).length:R.filter(function(r){return !r.cen&&r.v>P.riego}).length;
+ el.innerHTML="<b>Antes del 23 de noviembre</b> ("+fmtD(R.reduce(function(a,b){return b.t<a?b.t:a},R[0].t))+" al "+fmtD(R.reduce(function(a,b){return b.t>a?b.t:a},R[0].t))+"), "+(P.ph?o+" de "+n+" mediciones de pH en los 5 puntos con serie estaban fuera del rango de riego.":o+" de "+n+" mediciones de "+P.name.toLowerCase()+" en los 5 puntos con serie ya superaban el límite de riego (mediana "+fmtN(median(R.map(function(r){return r.v})))+" mg/L). Es el nivel previo a los derrames, con las mismas normas de comparación.")+(PER==="todo"?" Las líneas punteadas del extremo derecho son los eventos clave; para ver su detalle usa la vista Crisis.":"")}
 
 /* ---------- Carga ---------- */
 Promise.all([fetch("data/mediciones.csv").then(function(r){return r.text()}),fetch("data/puntos.csv").then(function(r){return r.text()}),fetch("data/eventos.csv").then(function(r){return r.ok?r.text():""}).catch(function(){return ""})])
@@ -200,17 +213,19 @@ function init(){
  $("srcNote").innerHTML="<b>Origen de los datos.</b> Los círculos y rombos vienen de informes PDF de laboratorio (muestras del 6 al 17 dic). Los <b>cuadrados</b> (desde el "+fmtD(first)+" hasta el 5 dic, y los días 7, 8 y 14 dic) <b>se extrajeron de la planilla Excel</b> que Anglo American Sur entregó a la SMA, no de informes de laboratorio en PDF.";
  var md=$("mapDate");dates.forEach(function(d){var n=new Set(rows.filter(function(r){return r.t.slice(0,10)===d}).map(function(r){return r.p})).size;var o=document.createElement("option");o.value=d;o.textContent=fmtD(d)+" ("+n+" puntos)";md.appendChild(o)});
  md.onchange=renderMap;
+ var pe=$("per");PERS.forEach(function(x){var b=document.createElement("button");b.textContent=x[1];b.dataset.p=x[0];b.setAttribute("aria-pressed",String(x[0]===PER));b.onclick=function(){PER=x[0];document.querySelectorAll("#per button").forEach(function(q){q.setAttribute("aria-pressed",String(q.dataset.p===PER))});update()};pe.appendChild(b)});
  $("toggleTable").onclick=function(){var w=$("tableWrap"),b=$("toggleTable");w.hidden=!w.hidden;b.setAttribute("aria-expanded",String(!w.hidden));b.textContent=w.hidden?"Ver como tabla":"Ocultar tabla";renderTable();if(!w.hidden)setTimeout(function(){w.scrollIntoView({behavior:"smooth",block:"start"})},50)};
  renderEvents();initMap();update();
  window.addEventListener("resize",function(){Plotly.Plots.resize($("chart"))});
  if(window.matchMedia)matchMedia("(prefers-color-scheme:dark)").addEventListener("change",function(){renderChart();renderMap()});
 }
 function syncChips(){document.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",sel.has(b.dataset.c))})}
-function update(){renderTiles();syncChips();renderChart();renderMap();renderTable();$("paramNote").textContent=cur.note||""}
+function update(){perNote();renderTiles();syncChips();renderChart();renderMap();renderTable();$("paramNote").textContent=cur.note||""}
 
 /* ---------- Tarjetas ---------- */
 function renderTiles(){
  var P=cur,R=rowsFor(P).filter(function(r){return TS.indexOf(r.p)>=0}),h="",en="en los 5 puntos con serie";
+ if(!R.length){$("tiles").innerHTML='<p class="note">No hay mediciones de este parámetro en el período elegido.</p>';return}
  if(P.ph){
   var out=R.filter(function(r){return phOut(P,r.v)}).length;
   var mn=R.reduce(function(a,b){return b.v<a.v?b:a});var mx=R.reduce(function(a,b){return b.v>a.v?b:a});
@@ -231,25 +246,27 @@ function tile(k,v,d){return '<div class="tile"><div class="k">'+k+'</div><div cl
 
 /* ---------- Gráfico ---------- */
 function renderChart(){
+ var E=evs.filter(function(e){return inPer(e.fecha)});
  var P=cur,th={ink:css("--ink"),ink2:css("--ink2"),grid:css("--grid"),base:css("--base"),surf:css("--surface")};
- var tr=[],all=[];
+ var tr=[],all=[],ptSize=PER==="crisis"?8:6;
  TS.forEach(function(c,i){if(!sel.has(c))return;
   var rs=rowsFor(P).filter(function(r){return r.p===c}).sort(function(a,b){return a.t<b.t?-1:1});if(!rs.length)return;
   var col=css("--s"+(i+1));rs.forEach(function(r){all.push(r.v)});
   tr.push({type:"scatter",mode:"lines+markers",name:SHORT[c],x:rs.map(function(r){return r.t.replace(" ","T")}),y:rs.map(function(r){return r.v}),
-   line:{color:col,width:2},marker:{size:8,symbol:rs.map(function(r){return r.src==="planilla"?"square":r.tipo==="ETFA"?"circle":"diamond"}),color:rs.map(function(r){return r.cen?th.surf:col}),line:{color:col,width:2}},
+   line:{color:col,width:2},marker:{size:ptSize,symbol:rs.map(function(r){return r.src==="planilla"?"square":r.tipo==="ETFA"?"circle":"diamond"}),color:rs.map(function(r){return r.cen?th.surf:col}),line:{color:col,width:2}},
    hoverinfo:"text",text:rs.map(function(r){return tip(P,r,c)}),hoverlabel:{bgcolor:th.surf,bordercolor:col,font:{color:th.ink,size:12}}});
  });
- var d=rowsFor(P).map(function(r){return r.t});var d0=new Date(d.reduce(function(a,b){return a<b?a:b}).replace(" ","T")+":00"),d1=new Date(d.reduce(function(a,b){return a>b?a:b}).replace(" ","T")+":00");
- evs.forEach(function(e){var t=new Date(e.x+":00");if(t<d0)d0=t;if(t>d1)d1=t});
+ var d=rows.filter(function(r){return inPer(r.t)}).map(function(r){return r.t});var d0=new Date(d.reduce(function(a,b){return a<b?a:b}).replace(" ","T")+":00"),d1=new Date(d.reduce(function(a,b){return a>b?a:b}).replace(" ","T")+":00");
+ E.forEach(function(e){var t=new Date(e.x+":00");if(t<d0)d0=t;if(t>d1)d1=t});
  var x0=new Date(d0.getTime()-43200000),x1=new Date(d1.getTime()+43200000);
  function iso(x){var o=new Date(x.getTime()-x.getTimezoneOffset()*60000);return o.toISOString().slice(0,16)}
  var X=[iso(x0),iso(x1)],ey=[];
- var alld=Array.from(new Set(rows.map(function(r){return r.t.slice(0,10)}).concat(evs.map(function(e){return e.fecha})))).sort(),stepD=Math.max(1,Math.ceil(alld.length/Math.max(4,($("chart").clientWidth||600)/38))),
-  tdays=alld.filter(function(s,i){return i%stepD===0});
+ var alld=Array.from(new Set(rows.filter(function(r){return inPer(r.t)}).map(function(r){return r.t.slice(0,10)}).concat(E.map(function(e){return e.fecha})))).sort(),span=(x1-x0)/86400000,stepD=Math.max(1,Math.ceil(alld.length/Math.max(4,($("chart").clientWidth||600)/38))),
+  tdays=alld.filter(function(s,i){return i%stepD===0}),MES3=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],mt=[];
+ if(span>75){var cy=new Date(x0.getFullYear(),x0.getMonth()+1,1);while(cy<x1){mt.push(cy);cy=new Date(cy.getFullYear(),cy.getMonth()+1,1)}}
  function line(v,lab,dash,col,w){tr.push({type:"scatter",mode:"lines+text",x:X,y:[v,v],text:[lab,""],textposition:"top right",textfont:{size:11,color:col},line:{color:col,width:w,dash:dash},hoverinfo:"skip",showlegend:false,cliponaxis:false});ey.push(v)}
- var lay={margin:{l:58,r:14,t:evs.length?42:10,b:44},paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{family:"system-ui,-apple-system,Segoe UI,sans-serif",color:th.ink2,size:12},showlegend:false,separators:",.",hovermode:"closest",
-  xaxis:{range:X,gridcolor:th.grid,linecolor:th.base,tickvals:tdays.map(function(s){return s+"T12:00"}),ticktext:tdays.map(fmtD),tickangle:-45,fixedrange:true},
+ var lay={margin:{l:58,r:14,t:E.length?42:10,b:44},paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{family:"system-ui,-apple-system,Segoe UI,sans-serif",color:th.ink2,size:12},showlegend:false,separators:",.",hovermode:"closest",
+  xaxis:{range:X,gridcolor:th.grid,linecolor:th.base,tickvals:span>75?mt.map(function(m){return iso(m).slice(0,10)+"T00:00"}):tdays.map(function(s){return s+"T12:00"}),ticktext:span>75?mt.map(function(m){return MES3[m.getMonth()]}):tdays.map(fmtD),tickangle:-45,fixedrange:true},
   yaxis:{gridcolor:th.grid,linecolor:th.base,zeroline:false,fixedrange:true,title:{text:P.ph?"pH":"mg/L",standoff:6},exponentformat:"none"}};
  if(P.ph){
   tr.unshift({type:"scatter",mode:"lines",x:[X[0],X[1],X[1],X[0],X[0]],y:[P.riego[0],P.riego[0],P.riego[1],P.riego[1],P.riego[0]],fill:"toself",fillcolor:"rgba(120,120,120,.14)",line:{width:0},hoverinfo:"skip",showlegend:false});
@@ -265,15 +282,20 @@ function renderChart(){
   var tv=[0.0001,0.001,0.01,0.1,1,10,100,1000].filter(function(v){return v>=lo/1.8&&v<=hi*2.2});
   lay.yaxis.tickmode="array";lay.yaxis.tickvals=tv;lay.yaxis.ticktext=tv.map(function(v){return fmtT(v)});lay.yaxis.minor={showgrid:false};
  }
- if(evs.length){lay.shapes=[];lay.annotations=[];var prev=null,lvl=0;
-  evs.forEach(function(e,i){var x=e.x,t=new Date(x+":00").getTime();lvl=(prev!==null&&t-prev<1.6*86400000)?(lvl+1)%2:0;prev=t;
+ if(E.length){lay.shapes=[];lay.annotations=[];var prev=null,lvl=0;
+  E.forEach(function(e,i){var x=e.x,t=new Date(x+":00").getTime();lvl=(prev!==null&&t-prev<1.6*86400000)?(lvl+1)%2:0;prev=t;
    lay.shapes.push({type:"line",xref:"x",yref:"paper",x0:x,x1:x,y0:0,y1:1,line:{color:th.ink2,width:1.2,dash:"dash"},layer:"below"});
+   if(span>75)return;
    var f=evSrcs(e)[0];
    lay.annotations.push({x:x,y:1,xref:"x",yref:"paper",yanchor:"bottom",yshift:lvl*22+2,text:"<b>"+(i+1)+"</b>",showarrow:false,bgcolor:th.ink,font:{color:th.surf,size:11},borderpad:3,bordercolor:th.ink,captureevents:true,
     hovertext:"<b>"+fmtD(e.fecha)+(e.hora?", "+e.hora:"")+"</b><br>"+wrapTxt(e.evento,60)+(f?"<br><i>Fuente: "+esc(f.n)+"</i>":""),hoverlabel:{bgcolor:th.surf,bordercolor:th.ink,font:{color:th.ink,size:12}}})});
-  lay.margin.t=evs.length?48:10}
+  lay.margin.t=E.length?48:10}
+ var ft=null;tr.forEach(function(t){if(t.mode==="lines+markers"&&t.x.length){var m=t.x[0];if(ft===null||m<ft)ft=m}});
+ if(ft&&span<=75&&(new Date(ft+":00")-d0)>2*86400000){lay.annotations=lay.annotations||[];
+  lay.annotations.push({x:iso(x0),xanchor:"left",y:.99,yanchor:"top",xref:"x",yref:"paper",showarrow:false,align:"left",font:{size:12,color:th.ink2},bgcolor:th.surf,borderpad:6,
+   text:"Sin mediciones de este parámetro<br>entre el "+fmtD(iso(d0))+" y el "+fmtD(ft)+"<br>en las fuentes disponibles"})}
  if(!all.length){lay.annotations=(lay.annotations||[]).concat([{text:"Selecciona al menos un punto",xref:"paper",yref:"paper",x:.5,y:.5,showarrow:false,font:{size:14,color:th.ink2}}])}
- Plotly.react("chart",tr,lay,{displayModeBar:false,responsive:true}).then(function(g){if(g.__evb)return;g.__evb=1;g.on("plotly_clickannotation",function(ev){var i=ev.index,e=evs[i];if(!e)return;var f=evSrcs(e).filter(function(x){return x.u})[0];if(f)window.open(f.u,"_blank","noopener")})});
+ Plotly.react("chart",tr,lay,{displayModeBar:false,responsive:true}).then(function(g){if(g.__evb)return;g.__evb=1;g.on("plotly_clickannotation",function(ev){var i=ev.index,e=E[i];if(!e)return;var f=evSrcs(e).filter(function(x){return x.u})[0];if(f)window.open(f.u,"_blank","noopener")})});
  $("chartKey").innerHTML='<span>● Círculo: informe ETFA (PDF)</span><span>◆ Rombo: laboratorio acreditado (PDF)</span><span>■ Cuadrado: planilla Excel</span><span>Relleno vacío: menor al límite de cuantificación</span><span>Línea continua: riego · punteada: referencia potable</span><span>Línea vertical punteada con número: evento clave</span>';
 }
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
@@ -303,7 +325,7 @@ function initMap(){
 }
 function renderMap(){
  if(!map)return;layer.clearLayers();
- var P=cur,date=$("mapDate").value,R0=rowsFor(P).filter(function(r){return r.t.slice(0,10)===date}),nocoord=[],g={},R=[],multi=false;
+ var P=cur,date=$("mapDate").value,R0=rowsAll(P).filter(function(r){return r.t.slice(0,10)===date}),nocoord=[],g={},R=[],multi=false;
  R0.forEach(function(r){var o=g[r.p];if(o){multi=true;o.n++;o.lo=Math.min(o.lo,r.v);o.hi=Math.max(o.hi,r.v);if(P.ph?r.v<o.v:r.v>o.v){r.n=o.n;r.lo=o.lo;r.hi=o.hi;g[r.p]=r}}else{r.n=1;r.lo=r.hi=r.v;g[r.p]=r}});
  Object.keys(g).forEach(function(k){R.push(g[k])});
  R.forEach(function(r){var p=pts[r.p];if(!p)return;
