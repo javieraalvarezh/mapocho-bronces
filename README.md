@@ -42,24 +42,6 @@ python scripts/construir_datos_panel.py salida/mediciones_pdf.csv salida/planill
 
 Revisa `salida/mediciones_pdf_revision.csv`: debe quedar vacío. Si no, hay informes con datos ilegibles o duplicados con valores distintos. El script se detiene si una carpeta de entrada no existe o no tiene informes.
 
-## Verlo en tu computador
-
-El panel carga los CSV con `fetch`, así que no funciona abriendo `index.html` con doble clic. Desde la carpeta del repositorio:
-
-```bash
-python -m http.server 8000
-```
-
-y abre http://localhost:8000.
-
-## Publicarlo con GitHub Pages (gratis)
-
-1. Crea un repositorio público en GitHub y sube estos archivos.
-2. En el repositorio: **Settings > Pages > Build and deployment > Deploy from a branch**, rama `main`, carpeta `/ (root)`.
-3. Al cabo de un par de minutos queda en `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/`.
-
-El mapa base usa los servidores de OpenStreetMap. Es adecuado para un proyecto de poco tráfico; si el panel se hiciera muy visitado, revisa su política de uso o cambia de proveedor de teselas.
-
 ## Cómo leer los valores
 
 - La **norma de riego (NCh 1333)** es la referencia principal. La **NCh 409** es para agua potable ya tratada y se muestra solo como referencia visual.
@@ -73,6 +55,3 @@ El mapa base usa los servidores de OpenStreetMap. Es adecuado para un proyecto d
 - Los límites de cada parámetro se tomaron de las normas citadas; compruébalos con el texto oficial vigente antes de usarlos para una decisión.
 - No incluye muestreos de otras instituciones aguas abajo.
 
-## Licencia
-
-Código: elige una licencia (por ejemplo MIT) antes de publicar. Los datos provienen de documentos públicos de la SMA.
