@@ -127,7 +127,9 @@ footer{font-size:.82rem;color:var(--ink2);padding:8px 0 28px}
 <li>Los puntos 9-268 (Planta San Enrique) y 9-13 (Quebrada Valenzuela) no tienen coordenadas en la fuente y no se dibujan en el mapa. Para el punto SF-VTO la fuente entrega dos coordenadas distintas (a unos 450 m entre sí); se usa la del archivo complementario.</li>
 <li>Las coordenadas originales de la planilla están en UTM, huso 19 sur (hemisferio sur), y se conservan en <a href="data/puntos.csv" target="_blank" rel="noopener">data/puntos.csv</a> junto a la latitud y longitud calculadas. La planilla no indica el datum: se asumió WGS84 (EPSG:32719), equivalente en la práctica a SIRGAS-Chile. Si fuera otro (por ejemplo PSAD56), los puntos podrían desplazarse varios cientos de metros.</li>
 <li>Las horas de los informes dicen "UTC-04:00 Santiago" aunque en diciembre Santiago está en UTC-3. Se muestran tal como las imprime el laboratorio.</li>
-<li>El valor de la norma para cada parámetro se tomó de la NCh 1333 (riego, pH 5,5 a 9,0) y la NCh 409/1 (potable, pH 6,5 a 8,5). Antes de usarlos para una decisión, compruébalos con el texto oficial vigente.</li>
+<li>Punto de control YL-ASF (afluente Yerba Loca, descrito en la planilla como sin descargas): el cobre supera el límite de riego en todas sus mediciones desde enero, incluso antes de los derrames, y el manganeso también está sobre la norma. La causa de ese nivel previo no está establecida con estos datos; conviene contrastarlo con otra fuente independiente (por ejemplo, estaciones de la DGA).</li>
+<li>La tabla de eventos clave se armó con prensa y, en menor medida, con comunicados oficiales. La mayoría de los eventos no se contrastó con documentos oficiales (resoluciones de la SMA en SNIFA, Diario Oficial). La alerta sanitaria del 19 de diciembre no tiene decreto confirmado. La confianza de cada evento se indica en su nota.</li>
+<li>Límites de riego: los valores de manganeso, cobre, hierro, arsénico, cadmio y molibdeno se contrastaron con la Tabla 1 de la NCh 1333 (aguas para riego), y el rango de pH de riego es 5,5 a 9,0. Los valores de agua potable (NCh 409/1) se muestran solo como referencia y no se contrastaron con el texto oficial, en especial el rango de pH (6,5 a 8,5). Antes de usar cualquier límite para una decisión, compruébalo con el texto oficial vigente.</li>
 </ul>
 </section>
 
@@ -143,7 +145,7 @@ Fuente de los datos: <a href="https://snifa.sma.gob.cl/MedidaProvisional/Ficha/5
 /* ---------- Configuración ---------- */
 var PARAMS=[
  {id:"Manganeso|total",name:"Manganeso total",riego:0.2,pot:0.1},
- {id:"Cobre|total",name:"Cobre total",riego:0.2,pot:2.0},
+ {id:"Cobre|total",name:"Cobre total",riego:0.2,pot:2.0,note:"Ojo con el cobre: el punto de control YL-ASF (Yerba Loca, descrito como afluente sin descargas) supera el límite de riego en todas las mediciones desde enero, antes de los derrames. Una parte del cobre medido en el río no se explica por la crisis. La causa del nivel previo no está establecida con estos datos."},
  {id:"Hierro|total",name:"Hierro total",riego:5.0,pot:0.3},
  {id:"Arsénico|total",name:"Arsénico total",riego:0.10,pot:0.01},
  {id:"Cadmio|total",name:"Cadmio total",riego:0.010,pot:0.010},
