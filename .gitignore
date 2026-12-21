@@ -1,0 +1,7 @@
+# Los PDF de laboratorio y las planillas no se publican (las declaraciones juradas ETFA
+# incluyen datos personales). Se citan por su nombre y se enlazan a SNIFA.
+*.pdf
+*.xlsx
+*.zip
+informes/
+__pycache__/

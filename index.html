@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derrames de Los Bronces en el río Mapocho · Panel de calidad del agua</title>
+<meta name="claude:search" content="Panel interactivo sobre los derrames de Los Bronces (Anglo American) en el Estero San Francisco y el río Mapocho en diciembre de 2026. Muestra manganeso, cobre y otros parámetros medidos por laboratorio frente a las normas chilenas NCh 1333 (riego) y NCh 409 (agua potable), con gráfico por fecha, mapa de puntos de muestreo y tabla. Proyecto personal e independiente.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;
+--plane:#f9f9f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--base:#c2c2c2;--ring:rgba(11,11,11,.10);
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--accent:#1757ac;--bad:#dc3c3d}
+@media (prefers-color-scheme:dark){:root{--plane:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--base:#474747;--ring:rgba(255,255,255,.10);
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--accent:#6aabf1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:clamp(1.5rem,4.5vw,2.2rem);line-height:1.15;margin:.2em 0 .3em}
+h2{font-size:1.2rem;margin:0 0 .2em}
+p{margin:.4em 0}
+.sub{color:var(--ink2);margin:0 0 .6em}
+.banner{font-size:.85rem;color:var(--ink2);border:1px solid var(--ring);background:var(--surface);border-radius:10px;padding:8px 12px;margin:12px 0}
+section.card{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:16px;margin:16px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}
+.tile{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:12px 14px}
+.tile .k{font-size:.8rem;color:var(--ink2)}
+.tile .v{font-size:1.9rem;font-weight:650;line-height:1.15;margin:2px 0}
+.tile .d{font-size:.82rem;color:var(--ink2)}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 10px}
+label.f{font-size:.85rem;color:var(--ink2);display:flex;gap:8px;align-items:center}
+select,button.btn{font:inherit;font-size:.95rem;color:var(--ink);background:var(--surface);border:1px solid var(--base);border-radius:8px;padding:6px 10px;min-height:38px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:.85rem;color:var(--ink);background:var(--surface);border:1px solid var(--base);border-radius:999px;padding:5px 12px;min-height:36px;cursor:pointer}
+.chip[aria-pressed=false]{opacity:.5}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+#chart{width:100%;height:430px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--ink2);margin-top:6px}
+.evlist{margin:0;padding:0;list-style:none;font-size:.85rem;color:var(--ink2)}
+.evlist li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--grid)}
+.evlist .n{flex:0 0 22px;height:22px;border-radius:50%;background:var(--ink);color:var(--surface);font-weight:600;font-size:.75rem;display:inline-flex;align-items:center;justify-content:center}
+.evlist b{color:var(--ink)}
+.evlist a{color:inherit}
+.evlist .cf{font-style:italic}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.note{font-size:.85rem;color:var(--ink2)}
+#map{height:430px;border-radius:10px;background:#e9edf0;border:1px solid var(--ring)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--ink2);margin:8px 0}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{border-radius:50%;display:inline-block;border:2px solid rgba(25,25,25,.55)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:600}
+td.over{font-weight:700}
+.tw{overflow-x:auto}
+ul.m{padding-left:1.1em;margin:.4em 0}
+ul.m li{margin:.35em 0}
+a{color:var(--accent)}
+footer{font-size:.82rem;color:var(--ink2);padding:8px 0 28px}
+.err{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Derrames de Los Bronces en el río Mapocho</h1>
+<p class="sub">Qué midieron los laboratorios en el Estero San Francisco y el Mapocho durante diciembre de 2026, comparado con las normas chilenas.</p>
+<div class="banner"><b>Proyecto personal e independiente.</b> No es un sitio oficial. Los datos provienen de informes de laboratorio presentados por Anglo American Sur a la Superintendencia del Medio Ambiente (SMA). <span id="upd"></span></div>
+</header>
+
+<div class="tiles" id="tiles" aria-live="polite"></div>
+
+<section class="card" id="sec-chart">
+<h2>Concentración en el tiempo</h2>
+<p class="note">Elige un parámetro y los puntos que quieres comparar. Las líneas muestran lo que exige cada norma.</p>
+<div class="ctrl">
+<label class="f">Parámetro <select id="param"></select></label>
+<button class="btn" id="toggleTable" aria-expanded="false">Ver como tabla</button>
+</div>
+<div class="banner" id="srcNote" style="margin:4px 0 10px"></div>
+<div class="chips" id="chips" role="group" aria-label="Puntos de muestreo"></div>
+<div id="chart" role="img" aria-label="Gráfico de concentración por fecha"></div>
+<div class="key" id="chartKey"></div>
+<h3 style="margin:18px 0 6px;font-size:1rem">Eventos clave de la crisis</h3>
+<p class="note">Los círculos numerados sobre el gráfico marcan cada evento. Pasa el cursor para ver el detalle o haz clic para abrir la fuente principal.</p>
+<ol class="evlist" id="evList"></ol>
+<p class="note" id="paramNote"></p>
+<div class="tw" id="tableWrap" hidden></div>
+</section>
+
+<section class="card" id="sec-map">
+<h2>Dónde se midió</h2>
+<p class="note">Cada círculo es un punto de muestreo. El color y el tamaño indican cuántas veces supera el límite de riego para el parámetro elegido arriba. Si un punto tuvo varias muestras el mismo día, se dibuja la de mayor valor, con contorno punteado.</p>
+<div class="ctrl"><label class="f">Fecha de muestreo <select id="mapDate"></select></label></div>
+<div id="map" role="application" aria-label="Mapa de puntos de muestreo"></div>
+<div class="leg" id="mapLeg"></div>
+<p class="note" id="mapNote"></p>
+</section>
+
+<section class="card">
+<h2>Cómo leer este panel</h2>
+<ul class="m">
+<li><b>Norma de riego (NCh 1333).</b> Es el límite que corresponde a agua usada para regar. Es la referencia principal de este panel porque el río alimenta canales de riego.</li>
+<li><b>Referencia de agua potable (NCh 409).</b> Esta norma se aplica al agua ya tratada que sale de la llave, no al agua de un río. Se muestra solo como referencia visual de qué tan lejos está la concentración de un nivel apto para beber.</li>
+<li><b>Escala logarítmica.</b> Cada marca del eje es 10 veces la anterior, porque los valores varían de milésimas a decenas de mg/L. Una diferencia pequeña en el gráfico puede ser un cambio grande en concentración.</li>
+<li><b>Círculo con relleno vacío.</b> El laboratorio reportó "menor a" un límite de cuantificación: el valor real es igual o menor al mostrado.</li>
+<li><b>Círculo, rombo y cuadrado.</b> El círculo es un informe de una entidad técnica autorizada por la SMA (ETFA). El rombo es de un laboratorio acreditado, sin esa calidad. Ambos vienen de informes PDF emitidos por el laboratorio CEA para Anglo American Sur. El <b>cuadrado</b> es un valor que se tomó de la planilla Excel que el titular entregó a la SMA, sin el informe de laboratorio a la vista.</li>
+<li><b>Superar un límite no equivale por sí solo a un riesgo para la salud.</b> Para decisiones sobre consumo o riego, sigue las indicaciones de la Seremi de Salud, la SMA y tu proveedor de agua.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>Alcance y limitaciones de esta versión</h2>
+<ul class="m">
+<li>Cubre muestras tomadas entre el 23 de noviembre y el 17 de diciembre de 2026. Del 6 al 17 de diciembre los valores salen de informes PDF de laboratorio (salvo los días 7, 8 y 14). El resto sale de la planilla Excel del titular, que no se pudo contrastar con informes PDF. Donde ambas fuentes coinciden, se muestra el informe PDF y no se duplica el valor.</li>
+<li>No incluye muestreos de otras instituciones aguas abajo (por ejemplo del Mapocho en la ciudad).</li>
+<li>Hay 5 puntos con serie en el gráfico. Los otros 10 puntos se midieron solo algunos días y se ven en el mapa.</li>
+<li>Los puntos 9-268 (Planta San Enrique) y 9-13 (Quebrada Valenzuela) no tienen coordenadas en la fuente y no se dibujan en el mapa. Para el punto SF-VTO la fuente entrega dos coordenadas distintas (a unos 450 m entre sí); se usa la del archivo complementario.</li>
+<li>Las horas de los informes dicen "UTC-04:00 Santiago" aunque en diciembre Santiago está en UTC-3. Se muestran tal como las imprime el laboratorio.</li>
+<li>El valor de la norma para cada parámetro se tomó de la NCh 1333 (riego, pH 5,5 a 9,0) y la NCh 409/1 (potable, pH 6,5 a 8,5). Antes de usarlos para una decisión, compruébalos con el texto oficial vigente.</li>
+</ul>
+</section>
+
+<footer>
+Fuente de los datos: <a href="https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536" target="_blank" rel="noopener">SNIFA, ficha de la medida provisional MP-016-2026</a> (informes de laboratorio adjuntos). Los valores de los PDF se extrajeron automáticamente y se compararon con la planilla del titular, que se usa para completar las fechas sin informe (archivo FormatoSMA_Agua superficial2026_complementaria.xlsx, adjunto al informe del 17 de diciembre en la misma ficha). Datos en <a href="data/mediciones.csv" target="_blank" rel="noopener">data/mediciones.csv</a> y <a href="data/puntos.csv" target="_blank" rel="noopener">data/puntos.csv</a>. Mapa base: © colaboradores de OpenStreetMap.
+</footer>
+</div>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+"use strict";
+/* ---------- Configuración ---------- */
+var PARAMS=[
+ {id:"Manganeso|total",name:"Manganeso total",riego:0.2,pot:0.1},
+ {id:"Cobre|total",name:"Cobre total",riego:0.2,pot:2.0},
+ {id:"Hierro|total",name:"Hierro total",riego:5.0,pot:0.3},
+ {id:"Arsénico|total",name:"Arsénico total",riego:0.10,pot:0.01},
+ {id:"Cadmio|total",name:"Cadmio total",riego:0.010,pot:0.010},
+ {id:"Molibdeno|total",name:"Molibdeno total",riego:0.010,pot:null},
+ {id:"Manganeso|disuelto",name:"Manganeso disuelto",riego:0.2,pot:0.1,note:"Las normas fijan límites para la concentración total. El manganeso disuelto se compara con ellos solo como referencia."},
+ {id:"pH|",name:"pH",ph:true,riego:[5.5,9.0],pot:[6.5,8.5]}
+];
+var TS=["9-12","9-87","9-22","9-23","9-28"];
+var CHIP={"9-12":"Trampa de Piedras (SF-VTO)","9-87":"Paso Marchant (SF-PMS)","9-22":"San Francisco antes de Yerba Loca (SF-AYL)","9-23":"Yerba Loca, afluente (YL-ASF)","9-28":"Mapocho, Los Almendros (RM-LA)"};
+var SHORT={"9-12":"SF-VTO","9-87":"SF-PMS","9-22":"SF-AYL","9-23":"YL-ASF","9-28":"RM-LA"};
+var MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+var CLASES=[
+ {max:1,lab:"Cumple el límite de riego",col:"#c9c9c9",r:7},
+ {max:5,lab:"1 a 5 veces",col:"#84b9f3",r:9},
+ {max:25,lab:"5 a 25 veces",col:"#338ced",r:11},
+ {max:100,lab:"25 a 100 veces",col:"#1b64be",r:13},
+ {max:Infinity,lab:"Más de 100 veces",col:"#0e3d7e",r:15}];
+
+var evs=[],rows=[],pts={},sel=new Set(TS),cur=PARAMS[0],map,layer,markers={};
+function $(i){return document.getElementById(i)}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function parseCSV(t){var o=[],r=[],f="",q=false;for(var i=0;i<t.length;i++){var c=t[i];
+ if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c==='"')q=true;else if(c===","){r.push(f);f=""}
+ else if(c==="\n"){r.push(f);o.push(r);r=[];f=""}else if(c!=="\r")f+=c}
+ if(f!==""||r.length){r.push(f);o.push(r)}
+ var h=o.shift();h[0]=h[0].replace(/^\uFEFF/,"");
+ return o.filter(function(x){return x.length>1}).map(function(x){var d={};h.forEach(function(k,i){d[k]=x[i]});return d})}
+function fmtN(v){var a=Math.abs(v),d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?2:a>=0.01?3:4;
+ return v.toLocaleString("es-CL",{maximumFractionDigits:d})}
+function fmtX(x){return x>=10?Math.round(x).toLocaleString("es-CL"):x.toLocaleString("es-CL",{maximumFractionDigits:1})}
+function fmtD(s){var p=s.slice(0,10).split("-");return +p[2]+" "+MESES[p[1]-1]}
+function fmtDT(s){return fmtD(s)+" "+s.slice(11,16)}
+function cls(v){for(var i=0;i<CLASES.length;i++)if(v<=CLASES[i].max)return i}
+function ratio(P,r){return P.ph?null:r.v/P.riego}
+function phOut(P,v){return v<P.riego[0]||v>P.riego[1]}
+function rowsFor(P){return rows.filter(function(r){return r.key===P.id})}
+
+/* ---------- Carga ---------- */
+Promise.all([fetch("data/mediciones.csv").then(function(r){return r.text()}),fetch("data/puntos.csv").then(function(r){return r.text()}),fetch("data/eventos.csv").then(function(r){return r.ok?r.text():""}).catch(function(){return ""})])
+.then(function(a){
+ rows=parseCSV(a[0]).map(function(d){return{p:d.codigo_punto,t:d.fecha_hora_muestreo,key:d.parametro+"|"+d.fraccion,v:parseFloat(d.valor),cen:d.bajo_limite==="si",lq:d.lq,src:d.fuente,tipo:d.tipo_servicio,inf:d.referencia,unit:d.unidad}});
+ parseCSV(a[1]).forEach(function(d){pts[d.codigo]={n:d.nombre,s:d.sigla,lat:parseFloat(d.lat),lon:parseFloat(d.lon)}});
+ try{evs=a[2]?parseCSV(a[2]).filter(function(e){return e.destacado_en_grafico==="si"}).map(function(e){e.x=e.fecha+"T"+(e.hora||"12:00");return e}).sort(function(p,q){return p.x<q.x?-1:1}):[]}catch(x){evs=[]}
+ init();
+}).catch(function(e){$("tiles").innerHTML='<p class="err">No se pudieron cargar los datos: '+e+'</p>'});
+
+function init(){
+ var last=rows.reduce(function(m,r){return r.t>m?r.t:m},"");
+ $("upd").textContent="Último muestreo incluido: "+fmtDT(last)+".";
+ var ps=$("param");PARAMS.forEach(function(P,i){var o=document.createElement("option");o.value=i;o.textContent=P.name;ps.appendChild(o)});
+ ps.onchange=function(){cur=PARAMS[ps.value];update()};
+ var ch=$("chips");TS.forEach(function(c,i){var b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed","true");b.dataset.c=c;
+  b.innerHTML='<i style="background:var(--s'+(i+1)+')"></i>'+CHIP[c];
+  b.onclick=function(){if(sel.has(c))sel.delete(c);else sel.add(c);syncChips();renderChart();renderTable()};ch.appendChild(b)});
+ var dates=Array.from(new Set(rows.map(function(r){return r.t.slice(0,10)}))).sort().reverse();
+ var first=dates[dates.length-1];
+ $("srcNote").innerHTML="<b>Origen de los datos.</b> Los círculos y rombos vienen de informes PDF de laboratorio (muestras del 6 al 17 dic). Los <b>cuadrados</b> (desde el "+fmtD(first)+" hasta el 5 dic, y los días 7, 8 y 14 dic) <b>se extrajeron de la planilla Excel</b> que Anglo American Sur entregó a la SMA, no de informes de laboratorio en PDF.";
+ var md=$("mapDate");dates.forEach(function(d){var n=new Set(rows.filter(function(r){return r.t.slice(0,10)===d}).map(function(r){return r.p})).size;var o=document.createElement("option");o.value=d;o.textContent=fmtD(d)+" ("+n+" puntos)";md.appendChild(o)});
+ md.onchange=renderMap;
+ $("toggleTable").onclick=function(){var w=$("tableWrap"),b=$("toggleTable");w.hidden=!w.hidden;b.setAttribute("aria-expanded",String(!w.hidden));b.textContent=w.hidden?"Ver como tabla":"Ocultar tabla";renderTable()};
+ renderEvents();initMap();update();
+ window.addEventListener("resize",function(){Plotly.Plots.resize($("chart"))});
+ if(window.matchMedia)matchMedia("(prefers-color-scheme:dark)").addEventListener("change",function(){renderChart();renderMap()});
+}
+function syncChips(){document.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",sel.has(b.dataset.c))})}
+function update(){renderTiles();syncChips();renderChart();renderMap();renderTable();$("paramNote").textContent=cur.note||""}
+
+/* ---------- Tarjetas ---------- */
+function renderTiles(){
+ var P=cur,R=rowsFor(P).filter(function(r){return TS.indexOf(r.p)>=0}),h="",en="en los 5 puntos con serie";
+ if(P.ph){
+  var out=R.filter(function(r){return phOut(P,r.v)}).length;
+  var mn=R.reduce(function(a,b){return b.v<a.v?b:a});var mx=R.reduce(function(a,b){return b.v>a.v?b:a});
+  h+=tile("pH más bajo",fmtN(mn.v),SHORT[mn.p]||mn.p+" · "+fmtDT(mn.t));
+  h+=tile("pH más alto",fmtN(mx.v),SHORT[mx.p]||mx.p+" · "+fmtDT(mx.t));
+  h+=tile("Fuera del rango de riego (5,5–9,0)",out+" de "+R.length,"mediciones "+en);
+ }else{
+  var mx=R.reduce(function(a,b){return b.v>a.v?b:a});
+  var over=R.filter(function(r){return !r.cen&&r.v>P.riego}).length;
+  var rm=R.filter(function(r){return r.p==="9-28"}).sort(function(a,b){return a.t<b.t?1:-1})[0];
+  h+=tile("Máximo registrado · "+P.name,fmtN(mx.v)+" mg/L","×"+fmtX(mx.v/P.riego)+" el límite de riego · "+(SHORT[mx.p]||mx.p)+", "+fmtDT(mx.t)+(mx.src==="planilla"?" (planilla Excel)":""));
+  if(rm)h+=tile("Último dato en el Mapocho (RM-LA)",(rm.cen?"< ":"")+fmtN(rm.v)+" mg/L",(rm.v>P.riego?"×"+fmtX(rm.v/P.riego)+" el límite de riego":"bajo el límite de riego")+" · "+fmtDT(rm.t));
+  h+=tile("Mediciones sobre el límite de riego",over+" de "+R.length,en+" (informes y planilla)");
+ }
+ $("tiles").innerHTML=h;
+}
+function tile(k,v,d){return '<div class="tile"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="d">'+d+'</div></div>'}
+
+/* ---------- Gráfico ---------- */
+function renderChart(){
+ var P=cur,th={ink:css("--ink"),ink2:css("--ink2"),grid:css("--grid"),base:css("--base"),surf:css("--surface")};
+ var tr=[],all=[];
+ TS.forEach(function(c,i){if(!sel.has(c))return;
+  var rs=rowsFor(P).filter(function(r){return r.p===c}).sort(function(a,b){return a.t<b.t?-1:1});if(!rs.length)return;
+  var col=css("--s"+(i+1));rs.forEach(function(r){all.push(r.v)});
+  tr.push({type:"scatter",mode:"lines+markers",name:SHORT[c],x:rs.map(function(r){return r.t.replace(" ","T")}),y:rs.map(function(r){return r.v}),
+   line:{color:col,width:2},marker:{size:8,symbol:rs.map(function(r){return r.src==="planilla"?"square":r.tipo==="ETFA"?"circle":"diamond"}),color:rs.map(function(r){return r.cen?th.surf:col}),line:{color:col,width:2}},
+   hoverinfo:"text",text:rs.map(function(r){return tip(P,r,c)}),hoverlabel:{bgcolor:th.surf,bordercolor:col,font:{color:th.ink,size:12}}});
+ });
+ var d=rowsFor(P).map(function(r){return r.t});var d0=new Date(d.reduce(function(a,b){return a<b?a:b}).replace(" ","T")+":00"),d1=new Date(d.reduce(function(a,b){return a>b?a:b}).replace(" ","T")+":00");
+ evs.forEach(function(e){var t=new Date(e.x+":00");if(t<d0)d0=t;if(t>d1)d1=t});
+ var x0=new Date(d0.getTime()-43200000),x1=new Date(d1.getTime()+43200000);
+ function iso(x){var o=new Date(x.getTime()-x.getTimezoneOffset()*60000);return o.toISOString().slice(0,16)}
+ var X=[iso(x0),iso(x1)],ey=[];
+ var alld=Array.from(new Set(rows.map(function(r){return r.t.slice(0,10)}).concat(evs.map(function(e){return e.fecha})))).sort(),stepD=Math.max(1,Math.ceil(alld.length/Math.max(4,($("chart").clientWidth||600)/38))),
+  tdays=alld.filter(function(s,i){return i%stepD===0});
+ function line(v,lab,dash,col,w){tr.push({type:"scatter",mode:"lines+text",x:X,y:[v,v],text:[lab,""],textposition:"top right",textfont:{size:11,color:col},line:{color:col,width:w,dash:dash},hoverinfo:"skip",showlegend:false,cliponaxis:false});ey.push(v)}
+ var lay={margin:{l:58,r:14,t:evs.length?42:10,b:44},paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{family:"system-ui,-apple-system,Segoe UI,sans-serif",color:th.ink2,size:12},showlegend:false,separators:",.",hovermode:"closest",
+  xaxis:{range:X,gridcolor:th.grid,linecolor:th.base,tickvals:tdays.map(function(s){return s+"T12:00"}),ticktext:tdays.map(fmtD),tickangle:-45,fixedrange:true},
+  yaxis:{gridcolor:th.grid,linecolor:th.base,zeroline:false,fixedrange:true,title:{text:P.ph?"pH":"mg/L",standoff:6},exponentformat:"none"}};
+ if(P.ph){
+  tr.unshift({type:"scatter",mode:"lines",x:[X[0],X[1],X[1],X[0],X[0]],y:[P.riego[0],P.riego[0],P.riego[1],P.riego[1],P.riego[0]],fill:"toself",fillcolor:"rgba(120,120,120,.14)",line:{width:0},hoverinfo:"skip",showlegend:false});
+  line(P.riego[1],"Riego (NCh 1333): 5,5 a 9,0","solid",th.ink,1.5);line(P.riego[0],"","solid",th.ink,1.5);
+  line(P.pot[1],"","dot",th.ink2,1.5);line(P.pot[0],"Referencia potable (NCh 409): 6,5 a 8,5","dot",th.ink2,1.5);
+  lay.yaxis.range=[Math.min.apply(null,all.concat([5]))-.4,Math.max.apply(null,all.concat([9.5]))+.5];
+ }else{
+  var same=P.pot===P.riego;
+  line(P.riego,"Riego (NCh 1333): "+fmtN(P.riego)+(same?" · potable (NCh 409): igual":""),"solid",th.ink,1.5);
+  if(P.pot!=null&&!same)line(P.pot,"Referencia potable (NCh 409): "+fmtN(P.pot),"dot",th.ink2,1.5);
+  var lo=Math.min.apply(null,all.concat(ey)),hi=Math.max.apply(null,all.concat(ey));
+  lay.yaxis.type="log";lay.yaxis.range=[Math.log10(lo/1.8),Math.log10(hi*2.2)];
+  var tv=[0.0001,0.001,0.01,0.1,1,10,100,1000].filter(function(v){return v>=lo/1.8&&v<=hi*2.2});
+  lay.yaxis.tickmode="array";lay.yaxis.tickvals=tv;lay.yaxis.ticktext=tv.map(function(v){return fmtN(v)});lay.yaxis.minor={showgrid:false};
+ }
+ if(evs.length){lay.shapes=[];lay.annotations=[];var prev=null,lvl=0;
+  evs.forEach(function(e,i){var x=e.x,t=new Date(x+":00").getTime();lvl=(prev!==null&&t-prev<1.6*86400000)?(lvl+1)%2:0;prev=t;
+   lay.shapes.push({type:"line",xref:"x",yref:"paper",x0:x,x1:x,y0:0,y1:1,line:{color:th.ink2,width:1.2,dash:"dash"},layer:"below"});
+   var f=evSrcs(e)[0];
+   lay.annotations.push({x:x,y:1,xref:"x",yref:"paper",yanchor:"bottom",yshift:lvl*22+2,text:"<b>"+(i+1)+"</b>",showarrow:false,bgcolor:th.ink,font:{color:th.surf,size:11},borderpad:3,bordercolor:th.ink,captureevents:true,
+    hovertext:"<b>"+fmtD(e.fecha)+(e.hora?", "+e.hora:"")+"</b><br>"+wrapTxt(e.evento,60)+(f?"<br><i>Fuente: "+esc(f.n)+"</i>":""),hoverlabel:{bgcolor:th.surf,bordercolor:th.ink,font:{color:th.ink,size:12}}})});
+  lay.margin.t=evs.length?48:10}
+ if(!all.length){lay.annotations=(lay.annotations||[]).concat([{text:"Selecciona al menos un punto",xref:"paper",yref:"paper",x:.5,y:.5,showarrow:false,font:{size:14,color:th.ink2}}])}
+ Plotly.react("chart",tr,lay,{displayModeBar:false,responsive:true}).then(function(g){if(g.__evb)return;g.__evb=1;g.on("plotly_clickannotation",function(ev){var i=ev.index,e=evs[i];if(!e)return;var f=evSrcs(e).filter(function(x){return x.u})[0];if(f)window.open(f.u,"_blank","noopener")})});
+ $("chartKey").innerHTML='<span>● Círculo: informe ETFA (PDF)</span><span>◆ Rombo: laboratorio acreditado (PDF)</span><span>■ Cuadrado: planilla Excel</span><span>Relleno vacío: menor al límite de cuantificación</span><span>Línea continua: riego · punteada: referencia potable</span><span>Línea vertical punteada con número: evento clave</span>';
+}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function evSrcs(e){var o=[];for(var k=1;k<=4;k++)if(e["fuente_"+k])o.push({n:e["fuente_"+k],u:e["url_"+k]});return o}
+function wrapTxt(s,n){var w=s.split(" "),l="",o=[];w.forEach(function(x){if((l+" "+x).length>n){o.push(l);l=x}else l=l?l+" "+x:x});if(l)o.push(l);return o.join("<br>")}
+function renderEvents(){
+ var el=$("evList");if(!el)return;
+ el.innerHTML=evs.map(function(e,i){var s=evSrcs(e).map(function(x){return x.u?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.n)+"</a>":esc(x.n)}).join(" · ");
+  return '<li><span class="n">'+(i+1)+'</span><div><b>'+fmtD(e.fecha)+(e.hora?", "+e.hora:"")+".</b> "+esc(e.evento)+'<br>Fuentes: '+s+(e.nota?'<br><span class="cf">'+esc(e.nota)+"</span>":"")+"</div></li>"}).join("")}
+function tip(P,r,c){
+ var s="<b>"+SHORT[c]+"</b> · "+fmtDT(r.t)+"<br>"+(r.cen?"menor a ":"")+fmtN(r.v)+(P.ph?"":" mg/L");
+ if(r.cen)s+="<br>bajo el límite de cuantificación";
+ else if(P.ph)s+="<br>"+(phOut(P,r.v)?"fuera":"dentro")+" del rango de riego (5,5 a 9,0)";
+ else s+="<br>"+(r.v>P.riego?"×"+fmtX(r.v/P.riego)+" el límite de riego":"bajo el límite de riego");
+ if(r.src==="planilla")return s+"<br>Dato de la planilla Excel · muestra "+r.inf;
+ return s+"<br>"+(r.tipo==="ETFA"?"Informe ETFA":"Laboratorio acreditado")+" · "+r.inf}
+
+/* ---------- Mapa ---------- */
+function initMap(){
+ map=L.map("map",{scrollWheelZoom:false,zoomSnap:0.25}).setView([-33.26,-70.36],10);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:17,attribution:"© OpenStreetMap"}).addTo(map);
+ var ln=["9-12","9-87","9-22","9-28"].map(function(c){return[pts[c].lat,pts[c].lon]});
+ L.polyline(ln,{color:"#6b7280",weight:2,dashArray:"4 6",opacity:.8,interactive:false}).addTo(map);
+ layer=L.layerGroup().addTo(map);
+ var b=Object.keys(pts).filter(function(c){return isFinite(pts[c].lat)}).map(function(c){return[pts[c].lat,pts[c].lon]});
+ map.fitBounds(b,{padding:[24,24]});
+}
+function renderMap(){
+ if(!map)return;layer.clearLayers();
+ var P=cur,date=$("mapDate").value,R0=rowsFor(P).filter(function(r){return r.t.slice(0,10)===date}),nocoord=[],g={},R=[],multi=false;
+ R0.forEach(function(r){var o=g[r.p];if(o){multi=true;o.n++;o.lo=Math.min(o.lo,r.v);o.hi=Math.max(o.hi,r.v);if(P.ph?r.v<o.v:r.v>o.v){r.n=o.n;r.lo=o.lo;r.hi=o.hi;g[r.p]=r}}else{r.n=1;r.lo=r.hi=r.v;g[r.p]=r}});
+ Object.keys(g).forEach(function(k){R.push(g[k])});
+ R.forEach(function(r){var p=pts[r.p];if(!p)return;
+  if(!isFinite(p.lat)){nocoord.push(p.n+": "+(r.cen?"< ":"")+fmtN(r.v)+(P.ph?"":" mg/L"));return}
+  var k=P.ph?(phOut(P,r.v)?2:0):(r.cen?0:cls(r.v/P.riego)),C=CLASES[k];
+  var m=L.circleMarker([p.lat,p.lon],{radius:C.r,color:"rgba(25,25,25,.7)",weight:r.n>1?3:2,dashArray:r.n>1?"3 3":null,fillColor:C.col,fillOpacity:.95}).addTo(layer);
+  m.bindTooltip("<b>"+p.n+"</b><br>"+tip(P,r,r.p).split("<br>").slice(1).join("<br>")+(r.n>1?"<br><i>Se muestra el valor "+(P.ph?"más bajo":"más alto")+" de "+r.n+" muestras del día (rango "+fmtN(r.lo)+" a "+fmtN(r.hi)+")</i>":""));
+  if(TS.indexOf(r.p)>=0)m.on("click",function(){sel=new Set([r.p]);syncChips();renderChart();renderTable()});
+ });
+ var items=P.ph?[0,2]:[0,1,2,3,4];
+ $("mapLeg").innerHTML='<b style="flex-basis:100%;color:var(--ink)">Parámetro: '+P.name+" · "+fmtD(date)+" · "+(P.ph?"dentro o fuera del rango de riego (5,5 a 9,0)":"veces el límite de riego ("+fmtN(P.riego)+" mg/L)")+"</b>"+items.map(function(k){var C=CLASES[k];return'<span><i style="width:'+C.r*2+'px;height:'+C.r*2+'px;background:'+C.col+'"></i>'+(P.ph?(k?"Fuera del rango de riego":"Dentro del rango de riego"):C.lab)+'</span>'}).join("")+'<span><i style="width:16px;height:16px;background:transparent;border-style:dashed"></i>Contorno punteado: hubo varias muestras ese día y se muestra la de mayor valor (en pH, la más baja)</span><span>- - Curso aproximado: une los puntos del Estero San Francisco y el Mapocho</span>';
+ $("mapNote").textContent=(multi?"En esta fecha hay puntos con varias muestras: se muestra la de valor "+(P.ph?"más bajo":"más alto")+" y el tooltip da el rango. ":"")+(nocoord.length?"Sin coordenadas en la fuente, no dibujados: "+nocoord.join("; ")+". ":"")+"Haz clic en un punto con serie diaria para ver solo su evolución en el gráfico.";
+}
+
+/* ---------- Tabla ---------- */
+function renderTable(){
+ var w=$("tableWrap");if(w.hidden)return;var P=cur;
+ var R=rowsFor(P).filter(function(r){return sel.has(r.p)}).sort(function(a,b){return a.t<b.t?1:a.t>b.t?-1:0});
+ var h='<p class="note">'+P.name+(P.ph?"":" (mg/L)")+'. ▲ marca un valor sobre el límite de riego; "&lt;" indica menor al límite de cuantificación. Más reciente primero.</p><div style="max-height:420px;overflow:auto"><table><thead><tr><th>Fecha y hora</th><th>Punto</th><th>Valor</th><th style="text-align:left">Origen</th></tr></thead><tbody>';
+ R.forEach(function(r){var o=P.ph?phOut(P,r.v):(!r.cen&&r.v>P.riego);
+  h+="<tr><td>"+fmtDT(r.t)+"</td><td>"+SHORT[r.p]+'</td><td class="'+(o?"over":"")+'">'+(r.cen?"&lt; ":"")+fmtN(r.v)+(o?" ▲":"")+'</td><td style="text-align:left">'+(r.src==="planilla"?"Planilla Excel":(r.tipo==="ETFA"?"Informe ETFA (PDF)":"Informe acreditado (PDF)"))+"</td></tr>"});
+ w.innerHTML=h+"</tbody></table></div>";
+}
+</script>
+</body>
+</html>
