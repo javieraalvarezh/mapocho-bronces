@@ -77,7 +77,7 @@ footer{font-size:.82rem;color:var(--ink2);padding:8px 0 28px}
 <header>
 <h1>Derrames de Los Bronces en el río Mapocho</h1>
 <p class="sub">Qué midieron los laboratorios en el Estero San Francisco y el Mapocho durante diciembre de 2026, comparado con las normas chilenas.</p>
-<div class="banner"><b>Proyecto personal e independiente.</b> No es un sitio oficial. Los datos provienen de informes de laboratorio presentados por Anglo American Sur a la Superintendencia del Medio Ambiente (SMA). <span id="upd"></span></div>
+<div class="banner"><b>Proyecto personal e independiente.</b> No es un sitio oficial. Los datos provienen de informes de laboratorio presentados por Anglo American Sur a la Superintendencia del Medio Ambiente (SMA). <span id="upd" style="display:block;margin-top:6px;font-size:1rem;color:var(--ink)"></span></div>
 </header>
 
 <div class="tiles" id="tiles" aria-live="polite"></div>
@@ -140,8 +140,8 @@ footer{font-size:.82rem;color:var(--ink2);padding:8px 0 28px}
 <li>Las coordenadas están en UTM, huso 19 sur (hemisferio sur), datum WGS 84 (EPSG:32719), según el reporte diario MUT N° 16 de la Res. Ex. SMA N° 3291/2026 (17-12-2026), y se conservan en <a href="data/puntos.csv" target="_blank" rel="noopener">data/puntos.csv</a> junto a la latitud y longitud calculadas.</li>
 <li>Las horas de los informes dicen "UTC-04:00 Santiago" aunque en diciembre Santiago está en UTC-3. Se muestran tal como las imprime el laboratorio.</li>
 <li>Punto YL-ASF (Estero Yerba Loca antes de la junta con el San Francisco): por su ubicación aguas arriba de la junta no recibe agua del estero San Francisco. Aun así, el cobre supera el límite de riego en todas sus mediciones desde enero, incluso antes de los derrames, y el manganeso también está sobre la norma. La causa de ese nivel previo no está establecida con estos datos; conviene contrastarlo con otra fuente independiente (por ejemplo, estaciones de la DGA).</li>
-<li>La tabla de eventos clave se armó con prensa y, en menor medida, con comunicados oficiales. La mayoría de los eventos no se contrastó con documentos oficiales (resoluciones de la SMA en SNIFA, Diario Oficial). La alerta sanitaria del 19 de diciembre no tiene decreto confirmado. La confianza de cada evento se indica en su nota.</li>
-<li>Límites de riego: los valores de manganeso, cobre, hierro, arsénico, cadmio y molibdeno se contrastaron con la Tabla 1 de la NCh 1333 (aguas para riego), y el rango de pH de riego es 5,5 a 9,0. Los valores de agua potable (NCh 409/1) se muestran solo como referencia y no se contrastaron con el texto oficial, en especial el rango de pH (6,5 a 8,5). Antes de usar cualquier límite para una decisión, compruébalo con el texto oficial vigente.</li>
+<li>La tabla de eventos clave se armó con prensa y, en menor medida, con comunicados oficiales. La mayoría de los eventos no se contrastó con documentos oficiales (resoluciones de la SMA en SNIFA, Diario Oficial). La confianza de cada evento se indica en su nota.</li>
+<li>Límites de riego: los valores de manganeso, cobre, hierro, arsénico, cadmio y molibdeno se contrastaron con la Tabla 1 de la NCh 1333 (aguas para riego), y el rango de pH de riego es 5,5 a 9,0. Los valores de agua potable (NCh 409/1) se muestran solo como referencia y se contrastaron con las Tablas 1 y 2 (cobre, hierro, manganeso, arsénico y cadmio) y con la Tabla 7 (pH) de esa norma. Para el molibdeno no se muestra referencia potable. Antes de usar cualquier límite para una decisión, compruébalo con el texto oficial vigente.</li>
 </ul>
 </section>
 
@@ -218,7 +218,7 @@ Promise.all([fetch("data/mediciones.csv").then(function(r){return r.text()}),fet
 
 function init(){
  var last=rows.reduce(function(m,r){return r.t>m?r.t:m},"");
- $("upd").textContent="Último muestreo incluido: "+fmtDT(last)+".";
+ $("upd").innerHTML="<b>Datos hasta el "+fmtD(last)+" de 2026.</b> No se actualizan automáticamente. Último muestreo incluido: "+fmtDT(last)+".";
  var ps=$("param");PARAMS.forEach(function(P,i){var o=document.createElement("option");o.value=i;o.textContent=P.name;ps.appendChild(o)});
  ps.onchange=function(){cur=PARAMS[ps.value];update()};
  var ch=$("chips");TS.forEach(function(c,i){var b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed","true");b.dataset.c=c;
