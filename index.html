@@ -83,6 +83,7 @@ footer{font-size:.82rem;color:var(--ink2);padding:8px 0 28px}
 <div class="ctrl">
 <label class="f">Parámetro <select id="param"></select></label>
 <div class="f" style="display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--ink2)">Período <div class="seg" id="per" role="group" aria-label="Período"></div></div>
+<div class="f" id="scWrap" style="display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--ink2)">Escala <div class="seg" id="sc" role="group" aria-label="Escala del eje vertical"></div></div>
 <button class="btn" id="toggleTable" aria-expanded="false">Ver como tabla</button>
 </div>
 <div class="banner" id="srcNote" style="margin:4px 0 10px"></div>
@@ -90,6 +91,7 @@ footer{font-size:.82rem;color:var(--ink2);padding:8px 0 28px}
 <div class="chips" id="chips" role="group" aria-label="Puntos de muestreo"></div>
 <div id="chart" role="img" aria-label="Gráfico de concentración por fecha"></div>
 <div class="key" id="chartKey"></div>
+<p class="note" id="scaleNote" style="margin:6px 0 0"></p>
 <div class="tw" id="tableWrap" hidden></div>
 <h3 style="margin:18px 0 6px;font-size:1rem">Eventos clave de la crisis</h3>
 <p class="note">Los círculos numerados sobre el gráfico marcan cada evento. Pasa el cursor para ver el detalle o haz clic para abrir la fuente principal.</p>
@@ -164,7 +166,7 @@ var CLASES=[
  {max:100,lab:"25 a 100 veces",col:"#1b64be",r:13},
  {max:Infinity,lab:"Más de 100 veces",col:"#0e3d7e",r:15}];
 
-var PER="crisis",CRISIS="2026-11-23",PERS=[["crisis","Crisis (desde 23 nov)"],["todo","Todo 2026"],["antes","Antes de la crisis"]],evs=[],rows=[],pts={},sel=new Set(TS),cur=PARAMS[0],map,layer,markers={};
+var SC="log",PER="crisis",CRISIS="2026-11-23",PERS=[["crisis","Crisis (desde 23 nov)"],["todo","Todo 2026"],["antes","Antes de la crisis"]],evs=[],rows=[],pts={},sel=new Set(TS),cur=PARAMS[0],map,layer,markers={};
 function $(i){return document.getElementById(i)}
 function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 function parseCSV(t){var o=[],r=[],f="",q=false;for(var i=0;i<t.length;i++){var c=t[i];
@@ -188,6 +190,8 @@ function inPer(t){return PER==="todo"||(PER==="crisis"?t>=CRISIS:t<CRISIS)}
 function rowsAll(P){return rows.filter(function(r){return r.key===P.id})}
 function rowsFor(P){return rows.filter(function(r){return r.key===P.id&&inPer(r.t)})}
 function median(a){var s=a.slice().sort(function(x,y){return x-y}),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
+function scaleUI(){var P=cur,w=$("scWrap");w.style.display=P.ph?"none":"flex";
+ $("scaleNote").textContent=P.ph?"El pH se muestra en escala lineal.":(SC==="log"?"Escala logarítmica: cada marca del eje vertical vale 10 veces la anterior. Las diferencias entre valores altos se ven más pequeñas que en una escala lineal.":"Escala lineal: los valores bajos, como el límite de riego y el nivel previo a la crisis, quedan pegados al eje inferior.")}
 function perNote(){var P=cur,el=$("perNote");if(PER==="crisis"){el.textContent="";return}
  var R=rowsAll(P).filter(function(r){return TS.indexOf(r.p)>=0&&r.t<CRISIS});if(!R.length){el.textContent="";return}
  var n=R.length,o=P.ph?R.filter(function(r){return phOut(P,r.v)}).length:R.filter(function(r){return !r.cen&&r.v>P.riego}).length;
@@ -215,6 +219,7 @@ function init(){
  $("srcNote").innerHTML="<b>Origen de los datos.</b> Los círculos y rombos vienen de informes PDF de laboratorio (muestras del 6 al 17 dic). Los <b>cuadrados</b> (desde el "+fmtD(first)+" hasta el 5 dic, y los días 7, 8 y 14 dic) <b>se extrajeron de la planilla Excel</b> que Anglo American Sur entregó a la SMA, no de informes de laboratorio en PDF.";
  var md=$("mapDate");dates.forEach(function(d){var n=new Set(rows.filter(function(r){return r.t.slice(0,10)===d}).map(function(r){return r.p})).size;var o=document.createElement("option");o.value=d;o.textContent=fmtD(d)+" ("+n+" puntos)";md.appendChild(o)});
  md.onchange=renderMap;
+ var sc=$("sc");[["log","Logarítmica"],["lin","Lineal"]].forEach(function(x){var b=document.createElement("button");b.textContent=x[1];b.dataset.s=x[0];b.setAttribute("aria-pressed",String(x[0]===SC));b.onclick=function(){SC=x[0];document.querySelectorAll("#sc button").forEach(function(q){q.setAttribute("aria-pressed",String(q.dataset.s===SC))});update()};sc.appendChild(b)});
  var pe=$("per");PERS.forEach(function(x){var b=document.createElement("button");b.textContent=x[1];b.dataset.p=x[0];b.setAttribute("aria-pressed",String(x[0]===PER));b.onclick=function(){PER=x[0];document.querySelectorAll("#per button").forEach(function(q){q.setAttribute("aria-pressed",String(q.dataset.p===PER))});update()};pe.appendChild(b)});
  $("toggleTable").onclick=function(){var w=$("tableWrap"),b=$("toggleTable");w.hidden=!w.hidden;b.setAttribute("aria-expanded",String(!w.hidden));b.textContent=w.hidden?"Ver como tabla":"Ocultar tabla";renderTable();if(!w.hidden)setTimeout(function(){w.scrollIntoView({behavior:"smooth",block:"start"})},50)};
  renderEvents();initMap();update();
@@ -222,7 +227,7 @@ function init(){
  if(window.matchMedia)matchMedia("(prefers-color-scheme:dark)").addEventListener("change",function(){renderChart();renderMap()});
 }
 function syncChips(){document.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",sel.has(b.dataset.c))})}
-function update(){perNote();renderTiles();syncChips();renderChart();renderMap();renderTable();$("paramNote").textContent=cur.note||""}
+function update(){scaleUI();perNote();renderTiles();syncChips();renderChart();renderMap();renderTable();$("paramNote").textContent=cur.note||""}
 
 /* ---------- Tarjetas ---------- */
 function renderTiles(){
@@ -269,7 +274,7 @@ function renderChart(){
  function line(v,lab,dash,col,w){tr.push({type:"scatter",mode:"lines+text",x:X,y:[v,v],text:[lab,""],textposition:"top right",textfont:{size:11,color:col},line:{color:col,width:w,dash:dash},hoverinfo:"skip",showlegend:false,cliponaxis:false});ey.push(v)}
  var lay={margin:{l:58,r:14,t:E.length?42:10,b:44},paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{family:"system-ui,-apple-system,Segoe UI,sans-serif",color:th.ink2,size:12},showlegend:false,separators:",.",hovermode:"closest",
   xaxis:{range:X,gridcolor:th.grid,linecolor:th.base,tickvals:span>75?mt.map(function(m){return iso(m).slice(0,10)+"T00:00"}):tdays.map(function(s){return s+"T12:00"}),ticktext:span>75?mt.map(function(m){return MES3[m.getMonth()]}):tdays.map(fmtD),tickangle:-45,fixedrange:true},
-  yaxis:{gridcolor:th.grid,linecolor:th.base,zeroline:false,fixedrange:true,title:{text:P.ph?"pH":"mg/L",standoff:6},exponentformat:"none"}};
+  yaxis:{gridcolor:th.grid,linecolor:th.base,zeroline:false,fixedrange:true,title:{text:P.ph?"pH (escala lineal)":"mg/L ("+(SC==="log"?"escala logarítmica":"escala lineal")+")",standoff:6},exponentformat:"none"}};
  if(P.ph){
   tr.unshift({type:"scatter",mode:"lines",x:[X[0],X[1],X[1],X[0],X[0]],y:[P.riego[0],P.riego[0],P.riego[1],P.riego[1],P.riego[0]],fill:"toself",fillcolor:"rgba(120,120,120,.14)",line:{width:0},hoverinfo:"skip",showlegend:false});
   line(P.riego[1],"Riego (NCh 1333): 5,5 a 9,0","solid",th.ink,1.5);line(P.riego[0],"","solid",th.ink,1.5);
@@ -277,12 +282,14 @@ function renderChart(){
   lay.yaxis.range=[Math.min.apply(null,all.concat([5]))-.4,Math.max.apply(null,all.concat([9.5]))+.5];
  }else{
   var same=P.pot===P.riego;
-  line(P.riego,"Riego (NCh 1333): "+fmtN(P.riego)+(same?" · potable (NCh 409): igual":""),"solid",th.ink,1.5);
-  if(P.pot!=null&&!same)line(P.pot,"Referencia potable (NCh 409): "+fmtN(P.pot),"dot",th.ink2,1.5);
+  var close=SC==="lin"&&P.pot!=null&&!same&&Math.abs(P.pot-P.riego)<Math.max.apply(null,all.concat(ey))*0.08;
+  line(P.riego,"Riego (NCh 1333): "+fmtN(P.riego)+(same?" · potable (NCh 409): igual":close?" · potable (NCh 409): "+fmtN(P.pot):""),"solid",th.ink,1.5);
+  if(P.pot!=null&&!same)line(P.pot,close?"":"Referencia potable (NCh 409): "+fmtN(P.pot),"dot",th.ink2,1.5);
   var lo=Math.min.apply(null,all.concat(ey)),hi=Math.max.apply(null,all.concat(ey));
+  if(SC==="lin"){lay.yaxis.range=[0,hi*1.08];lay.yaxis.rangemode="tozero"}else{
   lay.yaxis.type="log";lay.yaxis.range=[Math.log10(lo/1.8),Math.log10(hi*2.2)];
   var tv=[0.0001,0.001,0.01,0.1,1,10,100,1000].filter(function(v){return v>=lo/1.8&&v<=hi*2.2});
-  lay.yaxis.tickmode="array";lay.yaxis.tickvals=tv;lay.yaxis.ticktext=tv.map(function(v){return fmtT(v)});lay.yaxis.minor={showgrid:false};
+  lay.yaxis.tickmode="array";lay.yaxis.tickvals=tv;lay.yaxis.ticktext=tv.map(function(v){return fmtT(v)});lay.yaxis.minor={showgrid:false}}
  }
  if(E.length){lay.shapes=[];lay.annotations=[];var prev=null,lvl=0;
   E.forEach(function(e,i){var x=e.x,t=new Date(x+":00").getTime();lvl=(prev!==null&&t-prev<1.6*86400000)?(lvl+1)%2:0;prev=t;
