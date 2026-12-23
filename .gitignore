@@ -5,3 +5,7 @@
 *.zip
 informes/
 __pycache__/
+
+# Archivos de trabajo de la actualizacion (no se publican)
+revision_nuevos/
+data/*.respaldo_*.csv

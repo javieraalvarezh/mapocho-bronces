@@ -1,6 +1,6 @@
 # Derrames de Los Bronces en el río Mapocho: panel de calidad del agua
 
-Panel interactivo con las concentraciones de manganeso, cobre, hierro, arsénico, cadmio, molibdeno y pH medidas en el Estero San Francisco y el río Mapocho entre el 9 de enero y el 20 de diciembre de 2026, comparadas con la NCh 1333 (riego) y la NCh 409 (agua potable).
+Panel interactivo con las concentraciones de manganeso, cobre, hierro, arsénico, cadmio, molibdeno y pH medidas en el Estero San Francisco y el río Mapocho entre el 9 de enero y el 22 de diciembre de 2026, comparadas con la NCh 1333 (riego) y la NCh 409 (agua potable).
 
 **Proyecto personal e independiente. No es un sitio oficial.**
 
@@ -18,7 +18,7 @@ scripts/construir_datos_panel.py  une ambas fuentes y genera data/mediciones.csv
 
 ## Origen de los datos
 
-- **Informes PDF de laboratorio** (laboratorio CEA, para Anglo American Sur), adjuntos a la ficha de la medida provisional MP-016-2026 en SNIFA: https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536 . Cubren muestras del 3 al 20 de diciembre, salvo los días 7, 8 y 14 y las segundas muestras del 3 al 5 de diciembre, que solo están en la planilla.
+- **Informes PDF de laboratorio** (laboratorio CEA, para Anglo American Sur), adjuntos a la ficha de la medida provisional MP-016-2026 en SNIFA: https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536 . Cubren muestras del 3 al 22 de diciembre, salvo los días 7, 8 y 14 y las segundas muestras del 3 al 5 de diciembre, que solo están en la planilla.
 - **Planilla Excel** `FormatoSMA_Agua superficial2026_complementaria.xlsx`, que el titular entregó a la SMA (adjunta al informe del 17 de diciembre en la misma ficha). Se usa para todo lo anterior al 6 de diciembre (desde el 9 de enero) y para los días 7, 8 y 14. En el panel esos valores se marcan con un cuadrado, porque no se pudo contrastar con el informe PDF.
 - Cuando ambas fuentes coinciden (mismo punto, parámetro, día y valor), se usa el PDF y no se duplica la fila. La columna `fuente` de `mediciones.csv` indica `pdf` o `planilla`.
 
@@ -69,3 +69,6 @@ El código se publica bajo licencia MIT (`LICENSE`). Los datos y textos, bajo CC
 ## Período que muestra el gráfico
 
 La vista inicial parte el 23 de noviembre (crisis). El selector "Período" permite ver todo 2026 o solo el tramo anterior al 23 de noviembre. Hasta el 2 de diciembre todos los valores vienen de la planilla Excel del titular. Muchos de ellos ya superan los límites de riego (por ejemplo, el manganeso total en los 5 puntos con serie), y el panel lo informa tal como viene en la planilla, sin interpretar la causa.
+
+## Actualizar con informes nuevos
+Ver [GUIA_ACTUALIZAR.md](GUIA_ACTUALIZAR.md): un solo comando revisa los PDF nuevos, levanta alertas y agrega solo las filas nuevas.
